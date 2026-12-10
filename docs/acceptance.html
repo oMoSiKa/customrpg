@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CustomRPG 功能验收台</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070b14;
+  --panel:rgba(255,255,255,.045);
+  --panel-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.11);
+  --text:#e9eef8;
+  --muted:#9aa8c0;
+  --cyan:#67e8f9;
+  --violet:#a78bfa;
+  --green:#34d399;
+  --red:#fb7185;
+  --amber:#fbbf24;
+  --shadow:0 22px 70px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Segoe UI","Microsoft YaHei UI","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1000px 500px at 8% -12%,rgba(103,232,249,.13),transparent 62%),
+    radial-gradient(900px 480px at 96% -6%,rgba(167,139,250,.13),transparent 60%),
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px),
+    var(--bg);
+  background-size:auto,auto,44px 44px,44px 44px,auto;
+  min-height:100vh;
+}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* ---------- hero ---------- */
+.hero{padding:46px 0 22px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}
+.eyebrow{margin:0 0 10px;color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(34px,5vw,58px);line-height:1.02;letter-spacing:-.04em}
+h1 .grad{background:linear-gradient(100deg,#fff 8%,var(--cyan) 46%,var(--violet) 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:14px 0 0;color:var(--muted);font-size:15px;line-height:1.7;max-width:760px}
+.sub strong{color:var(--text)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:999px;padding:6px 11px;color:var(--muted);font-size:12px}
+.pill b{color:var(--text);font-weight:700}
+.ring{
+  width:138px;height:138px;border-radius:50%;
+  display:grid;place-items:center;position:relative;
+  background:conic-gradient(var(--green) 0%,rgba(255,255,255,.08) 0);
+  box-shadow:0 0 0 1px rgba(255,255,255,.07),inset 0 0 40px rgba(52,211,153,.08);
+}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:#0b1220;border:1px solid rgba(255,255,255,.07)}
+.ring-inner{position:relative;text-align:center}
+.ring-inner strong{display:block;font-size:30px;letter-spacing:-.04em}
+.ring-inner span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.hero-stats{display:flex;gap:18px;margin-top:18px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.hero-stats b{color:var(--text)}
+.hero-stats .ok b{color:var(--green)}
+.hero-stats .bad b{color:var(--red)}
+.hero-stats .todo b{color:var(--amber)}
+
+/* ---------- tree nav ---------- */
+.tree-nav{display:flex;gap:8px;overflow:auto;padding:4px 0 18px;scrollbar-width:thin}
+.tree-chip{
+  flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.035);
+  color:var(--muted);border-radius:12px;padding:8px 11px;font-size:12px;display:flex;gap:7px;align-items:center;
+  transition:.16s ease;
+}
+.tree-chip:hover{border-color:rgba(103,232,249,.4);color:var(--text);transform:translateY(-1px)}
+.tree-chip b{color:var(--text);font-size:11px}
+.tree-chip .mini{width:44px;height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.tree-chip .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:99px}
+
+/* ---------- new feature banner ---------- */
+.new-banner{
+  margin:0 0 20px;border:1px solid rgba(167,139,250,.25);
+  background:linear-gradient(100deg,rgba(103,232,249,.08),rgba(167,139,250,.08));
+  border-radius:18px;padding:16px 18px;
+}
+.new-banner h2{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.new-links{display:flex;flex-wrap:wrap;gap:8px}
+.new-links a{border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.16);border-radius:999px;padding:6px 11px;font-size:12px;color:var(--text)}
+.new-links a:hover{border-color:var(--cyan);text-decoration:none}
+
+/* ---------- toolbar ---------- */
+.toolbar{
+  position:sticky;top:0;z-index:30;
+  backdrop-filter:blur(18px);
+  background:rgba(7,11,20,.84);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.toolbar-inner{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.field{position:relative}
+.field input,.field select{
+  appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--text);
+  border-radius:10px;padding:9px 12px;outline:none;font-size:13px;
+}
+.field input:focus,.field select:focus{border-color:rgba(103,232,249,.55);box-shadow:0 0 0 3px rgba(103,232,249,.1)}
+.field input{width:min(300px,52vw)}
+.field select{padding-right:30px}
+.field::after{content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:11px}
+.field.no-caret::after{content:""}
+.btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--text);
+  border-radius:10px;padding:9px 12px;font-size:13px;transition:.15s ease;white-space:nowrap;
+}
+.btn:hover{border-color:rgba(103,232,249,.42);background:rgba(103,232,249,.08)}
+.btn.primary{background:linear-gradient(100deg,rgba(103,232,249,.16),rgba(167,139,250,.16));border-color:rgba(103,232,249,.3)}
+.btn.ghost{background:transparent}
+.btn.danger:hover{border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.08);color:#ffd5dc}
+.spacer{flex:1}
+.count-note{color:var(--muted);font-size:12px;white-space:nowrap}
+
+/* ---------- sections ---------- */
+main{padding:24px 0 60px}
+.section{max-width:1200px;margin:0 auto 16px;padding:0 24px;scroll-margin-top:86px}
+.section-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.section-head{
+  display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer;
+  background:linear-gradient(100deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+  user-select:none;
+}
+.section-head:hover{background:rgba(255,255,255,.055)}
+.sec-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(103,232,249,.09);border:1px solid rgba(103,232,249,.18);font-size:20px;flex:0 0 auto}
+.sec-title{min-width:0}
+.sec-title h2{margin:0;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec-title p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.sec-count{margin-left:auto;text-align:right;flex:0 0 auto}
+.sec-count strong{font-size:13px;color:var(--text)}
+.sec-count span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.sec-progress{width:120px;height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:7px;margin-left:auto}
+.sec-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:99px}
+.chev{color:var(--muted);font-size:12px;transition:transform .18s ease;margin-left:4px}
+.section.collapsed .chev{transform:rotate(-90deg)}
+.items{padding:6px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.section.collapsed .items{display:none}
+
+/* ---------- items ---------- */
+.item{
+  display:grid;grid-template-columns:30px minmax(0,1fr) 38px;gap:11px;
+  padding:14px 14px;border:1px solid rgba(255,255,255,.075);border-radius:15px;
+  background:rgba(0,0,0,.16);transition:border-color .15s ease,background .15s ease;
+}
+.item:hover{border-color:rgba(255,255,255,.14);background:rgba(0,0,0,.22)}
+.item.pass{border-color:rgba(52,211,153,.32);background:rgba(52,211,153,.045)}
+.item.fail{border-color:rgba(251,113,133,.42);background:rgba(251,113,133,.06)}
+.check{position:relative;display:flex;align-items:flex-start;padding-top:2px}
+.check input{position:absolute;opacity:0;width:0;height:0}
+.check .box{
+  width:24px;height:24px;border-radius:8px;border:1.5px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.03);display:grid;place-items:center;color:#04251b;font-weight:900;font-size:14px;
+  transition:.15s ease;flex:0 0 auto;
+}
+.check input:focus-visible + .box{outline:2px solid var(--cyan);outline-offset:2px}
+.check input:checked + .box{background:var(--green);border-color:var(--green)}
+.check input:checked + .box::after{content:"✓"}
+.item-body{min-width:0}
+.title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.title-row h3{margin:0;font-size:14px;line-height:1.45;letter-spacing:.005em}
+.badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:10px;line-height:1.5;color:var(--muted);white-space:nowrap}
+.badge.codex{color:var(--cyan);border-color:rgba(103,232,249,.28);background:rgba(103,232,249,.06)}
+.badge.player{color:var(--amber);border-color:rgba(251,191,36,.28);background:rgba(251,191,36,.06)}
+.badge.new{color:var(--violet);border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.07)}
+.criteria{margin:7px 0 0;color:#c3cde0;font-size:12.5px;line-height:1.65}
+.criteria b{color:var(--text)}
+.cmd-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.cmd-row code{
+  background:rgba(103,232,249,.065);border:1px solid rgba(103,232,249,.16);
+  color:#c9f7ff;border-radius:8px;padding:5px 8px;font-size:11.5px;font-family:"Cascadia Code",Consolas,monospace;
+  word-break:break-all;
+}
+.copy{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);border-radius:7px;padding:4px 7px;font-size:10.5px}
+.copy:hover{color:var(--text);border-color:rgba(103,232,249,.4)}
+details.evidence{margin-top:8px;border-top:1px dashed rgba(255,255,255,.09);padding-top:7px}
+details.evidence summary{cursor:pointer;color:var(--green);font-size:11.5px;list-style:none}
+details.evidence summary::-webkit-details-marker{display:none}
+details.evidence summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+details.evidence[open] summary::before{transform:rotate(90deg)}
+details.evidence p{margin:6px 0 0;color:var(--muted);font-size:11.5px;line-height:1.65;white-space:pre-wrap}
+.fail-btn{
+  align-self:start;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(255,255,255,.035);color:var(--muted);font-weight:900;font-size:14px;line-height:1;
+}
+.fail-btn:hover{border-color:rgba(251,113,133,.55);color:#ffd5dc;background:rgba(251,113,133,.1)}
+.fail-btn.active{background:rgba(251,113,133,.18);border-color:rgba(251,113,133,.65);color:#ffd5dc}
+.empty{
+  max-width:1200px;margin:34px auto;padding:44px 24px;text-align:center;color:var(--muted);
+  border:1px dashed rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.025);
+}
+.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:7px}
+
+/* ---------- footer / toast ---------- */
+footer{border-top:1px solid var(--line);padding:26px 0 42px;color:var(--muted);font-size:12px;line-height:1.75}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);opacity:0;pointer-events:none;
+  background:#101a2c;border:1px solid rgba(103,232,249,.35);color:var(--text);
+  border-radius:11px;padding:10px 15px;font-size:12.5px;box-shadow:var(--shadow);z-index:99;transition:.22s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:760px){
+  .wrap,.toolbar-inner,.section{padding-left:14px;padding-right:14px}
+  .hero{padding-top:30px}
+  .hero-grid{grid-template-columns:1fr;gap:18px}
+  .ring{width:104px;height:104px;justify-self:start}
+  .ring-inner strong{font-size:24px}
+  .field input{width:100%}
+  .field{flex:1 1 100%}
+  .toolbar-inner{gap:7px}
+  .spacer{display:none}
+  .item{grid-template-columns:26px minmax(0,1fr) 32px;padding:12px}
+  .sec-progress{width:80px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .hero,.toolbar,.tree-nav,.new-banner,.fail-btn,.copy,footer{display:none!important}
+  .section{padding:0;margin:0 0 14px}
+  .section-card{box-shadow:none;border-color:#ccc;background:#fff}
+  .section-head{background:#f6f6f6;color:#111}
+  .item{background:#fff;border-color:#ddd;color:#111;break-inside:avoid}
+  .criteria,details.evidence p{color:#333}
+  .section.collapsed .items{display:flex!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">CustomRPG · Production Acceptance</p>
+        <h1><span class="grad">功能验收台</span></h1>
+        <p class="sub">
+          按项目树逐项验收。每项都写明<b>操作</b>与<b>通过标准</b>；
+          <b>我可测试</b>项附命令/日志证据，<b>需玩家测试</b>项需要客户端实际操作。
+          勾选进度只保存在本机浏览器，可导出 Markdown / JSON 存档；GitHub 只同步脱敏进度，不接收插件或源码。
+        </p>
+        <div class="hero-meta">
+          <span class="pill">快照 <b>2026-12-10 12:01</b></span>
+          <span class="pill">Paper <b>26.3</b></span>
+          <span class="pill"><b>29</b> 个插件</span>
+          <span class="pill"><b>347</b> 套件 / <b>2744</b> 用例</span>
+          <span class="pill">main <b>最新</b></span>
+        </div>
+        <div class="hero-stats">
+          <span class="ok">通过 <b id="statPass">0</b></span>
+          <span class="bad">问题 <b id="statFail">0</b></span>
+          <span class="todo">待验 <b id="statTodo">0</b></span>
+          <span>我可测试 <b id="statCodex">0</b></span>
+          <span>需玩家测试 <b id="statPlayer">0</b></span>
+        </div>
+      </div>
+      <div class="ring" id="ring" aria-label="验收进度">
+        <div class="ring-inner"><strong id="pct">0%</strong><span>已通过</span></div>
+      </div>
+    </div>
+    <nav class="tree-nav" id="treeNav" aria-label="模块导航"></nav>
+    <div class="new-banner">
+      <h2>本轮重点 · 直接跳到对应验收区</h2>
+      <div class="new-links">
+        <a href="#group-hub">RPG 总菜单</a>
+        <a href="#group-gear">武器右键技能</a>
+        <a href="#group-gear">T1–T5 宝石 / 打孔 / 5 合 1</a>
+        <a href="#group-craft">站台 GUI 与音效</a>
+        <a href="#group-storage">仓库背包直存</a>
+        <a href="#group-hud">HUD 完整/精简</a>
+        <a href="#group-market">交易行排序/竞价</a>
+        <a href="#group-shop">商店分档/全部出售</a>
+        <a href="#group-trade">交易收据/快捷请求</a>
+        <a href="#group-quest">任务分类 / NPC / L 键成就页</a>
+        <a href="#group-compat">FPP 汉化</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="field no-caret"><input id="search" type="search" placeholder="搜索功能、命令、验收点…" autocomplete="off"></div>
+    <div class="field"><select id="owner">
+      <option value="">全部来源</option>
+      <option value="codex">我可测试</option>
+      <option value="player">需玩家测试</option>
+    </select></div>
+    <div class="field"><select id="group"><option value="">全部模块</option></select></div>
+    <div class="field"><select id="status">
+      <option value="">全部状态</option>
+      <option value="todo">待验收</option>
+      <option value="pass">已通过</option>
+      <option value="fail">有问题</option>
+    </select></div>
+    <button class="btn ghost" id="expandAll">展开全部</button>
+    <button class="btn ghost" id="collapseAll">收起全部</button>
+    <span class="spacer"></span>
+    <span class="count-note" id="filterCount"></span>
+    <button class="btn primary" id="exportMd">导出 Markdown</button>
+    <button class="btn" id="exportJson">导出 JSON</button>
+    <button class="btn" id="copySummary">复制 GitHub 摘要</button>
+    <label class="btn" for="importFile">导入 JSON</label>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+    <button class="btn danger" id="reset">重置</button>
+  </div>
+</div>
+
+<main id="app" aria-live="polite"></main>
+
+<footer>
+  <div class="wrap">
+    <p><b>口径</b>：本轮自动证据来自 2026-12-10 12:01 CST 的正式服实例；命令与日志证据见各条目“查看证据”。</p>
+    <p><b>快照</b>：本页记录 12:01 已部署内容；之后的新代码需重新构建、部署、复验后再更新对应条目。</p>
+    <p><b>状态</b>：勾选 = 通过；右侧 <b>!</b> = 有问题。进度存于浏览器 localStorage，清理站点数据或换浏览器会丢失，建议定期“导出 JSON”。</p>
+    <p><b>GitHub 同步</b>：只同步脱敏的文档与验收状态，不上传插件 jar、第三方二进制或私有工具源码；网页不保存 GitHub 令牌。</p>
+    <p>文档仓库：<a href="https://github.com/oMoSiKa/customrpg">github.com/oMoSiKa/customrpg</a> · 进度基线：<a href="acceptance-progress.json">acceptance-progress.json</a> · 文档：README / PROJECT_MAP / CURRENT_STATE / COMMANDS_AND_PERMISSIONS</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'crpg-acceptance-2026-12-10-v3';
+const SNAPSHOT = {
+  project: 'CustomRPG',
+  deployedAt: '2026-12-10T12:01:40+08:00',
+  dbSecretRotatedAt: '2026-12-10T12:00:25+08:00',
+  snapshotDate: '2026-12-10',
+  paper: '26.3',
+  plugins: 29,
+  tests: { suites: 347, cases: 2744, failed: 0, skipped: 6 },
+  privacy: 'docs-only; no plugin jars, third-party binaries, or private tool source'
+};
+
+const GROUPS = [
+  {id:'deploy',  icon:'🚀', name:'构建与部署', desc:'构建、哈希、启动、CI 与文档'},
+  {id:'core',    icon:'🧱', name:'Core 底座', desc:'属性、等级、战斗、结算、审计'},
+  {id:'hub',     icon:'🧭', name:'RPG 总菜单', desc:'54 格冒险中枢与菜单时钟'},
+  {id:'gear',    icon:'⚔️', name:'武器技能与宝石', desc:'物品实例、右键技能、T1–T5 宝石'},
+  {id:'actions', icon:'🌀', name:'Actions 动作', desc:'连招、前后摇、命中几何'},
+  {id:'sanity',  icon:'🕯️', name:'Sanity 理智', desc:'理智检定、崩溃、美德'},
+  {id:'hud',     icon:'📊', name:'HUD 显示', desc:'完整/精简、状态、钱包'},
+  {id:'craft',   icon:'🔨', name:'Craft 制作', desc:'制作、升阶、站台、委托'},
+  {id:'economy', icon:'🪙', name:'Economy 经济', desc:'金币、点券、转账、Vault'},
+  {id:'storage', icon:'🎒', name:'Storage 仓库', desc:'主仓、9 槽、垃圾箱、直存'},
+  {id:'trade',   icon:'🤝', name:'Trade 交易', desc:'面对面交易、收据、税'},
+  {id:'market',  icon:'🏷️', name:'Market 交易行', desc:'一口价、拍卖、排序筛选'},
+  {id:'shop',    icon:'🏪', name:'Shop 商店', desc:'总览、分档购买、全部出售'},
+  {id:'lottery', icon:'🎰', name:'Lottery 抽奖', desc:'权重、保底、概率'},
+  {id:'redeem',  icon:'🎟️', name:'Redeem 兑换', desc:'兑换码、批次、核销'},
+  {id:'dungeon', icon:'🏰', name:'Dungeon 副本', desc:'组队、计时、战报'},
+  {id:'quest',   icon:'📜', name:'Quest 任务', desc:'分类、NPC、前置流程、L 键成就'},
+  {id:'security',icon:'🛡️', name:'Security 安全', desc:'启动审查、运行时快照'},
+  {id:'compat',  icon:'🧩', name:'FPP 与第三方', desc:'汉化、MythicMobs、CraftEngine'},
+  {id:'ops',     icon:'🛠️', name:'运维与回归', desc:'重启、备份、稳定性、文档'}
+];
+
+const ITEMS = [
+  /* ================= 构建与部署 ================= */
+  {id:'deploy-build', g:'deploy', o:'codex', k:'构建', t:'全仓构建通过', c:'执行 gradlew.bat build，退出码 0；347 个测试套件、2744 个用例、0 失败、0 错误、6 跳过。', e:'2026-12-10 11:13 BUILD SUCCESSFUL；test --rerun-tasks 于 11:14 重跑 61 个任务，347 套件 / 2744 用例 / 0 失败 / 0 错误 / 6 跳过。', cmd:'gradlew.bat test --rerun-tasks --console=plain'},
+  {id:'deploy-jars', g:'deploy', o:'codex', k:'构建', t:'15 个插件产物齐全', c:'core/build/libs 与 addons/*/build/libs 共 15 个 CustomRPG-*.jar；1 Core + 14 增补，文件名与模块一一对应。', e:'15 个 jar：Core / Actions / Craft / Dungeon / Economy / HUD / Lottery / Market / Quest / Redeem / Sanity / Security / Shop / Storage / Trade。'},
+  {id:'deploy-hash', g:'deploy', o:'codex', k:'部署', t:'线上 15/15 哈希一致（12:01）', c:'本地 15 个 jar 与正式服 plugins 同名 jar 的 SHA256 全部一致；重启后再次全量核对。', e:'12:01 重启后复核 15/15 一致；Core CF8CD4CB3A68；Quest 702F7C5BE372；线上文件名为 CustomRPG-*.jar。', cmd:'Get-FileHash core/build/libs/*.jar, addons/*/build/libs/*.jar -Algorithm SHA256'},
+  {id:'deploy-config-gate', g:'deploy', o:'codex', k:'配置', t:'配置批准门禁', c:'config.yml 缺失 configuration-status 或不是 APPROVED 时模块不启用并明确报错；人工改成 APPROVED 后对应模块才启动。', e:'随包模板为 DRAFT；CoreConfigurationParser 明确拒绝草案配置。', cmd:'Select-String -Path plugins/CustomRPG-Core/config.yml -Pattern configuration-status'},
+  {id:'deploy-db-secret', g:'deploy', o:'codex', k:'安全', t:'生产数据库口令已轮换', c:'旧口令失效；新口令为 32 字符随机值，仅管理员可读；连接池以新口令初始化；轮换完成标记已写入，重启后无认证错误。', e:'12:00:04 ROTATE_OK；12:00:25 新口令落盘；12:01:40 数据库连接池已初始化，表结构版本已校验；启动日志无 ERROR/Exception。'},
+  {id:'deploy-plugins', g:'deploy', o:'codex', k:'日志', t:'29 个插件全部加载', c:'重启后 /plugins 显示 29 个；15 个 CustomRPG 全部加载；无 disabled、无重复实例。', e:'Server Plugins (29): 2 Paper + 27 Bukkit；含 RpgLungeCollision、FakePlayerPlugin、mcdev-probe-paper。', cmd:'plugins'},
+  {id:'deploy-start', g:'deploy', o:'codex', k:'日志', t:'启动完成且单实例', c:'latest.log 出现 Done (...)，启动时间 < 60 秒；25565 只有一个 Paper 实例监听。', e:'12:01:40 Done (19.885s)；受控回滚点在停服前建立，守护任务 CustomRPG-Supervisor 自动拉起；25565 单实例监听。'},
+  {id:'deploy-admin', g:'deploy', o:'codex', k:'命令', t:'/crpg admin check 0 条', c:'7 个上报方全部为 0 条待处理，最高级别 INFO。', e:'craft / dungeon / lottery / market / redeem / shop / trade 均 0 条。', cmd:'crpg admin check'},
+  {id:'deploy-security', g:'deploy', o:'codex', k:'命令', t:'Security BLOCK 0 / WARN 3', c:'/crpgsecurity status 扫描 28 个插件，BLOCK 0、WARN 3，隔离名单为空。', e:'12:01:33 扫描：28 个插件，BLOCK 0 / WARN 3；WARN 为 FakePlayerPlugin、mcdev-probe-paper、ViaVersion 的 writes-inventory。', cmd:'crpgsecurity status'},
+  {id:'deploy-tps', g:'deploy', o:'codex', k:'稳定性', t:'TPS 稳定', c:'TPS 1m/5m/15m 均 ≥ 19.5；启动后无持续掉刻。', e:'20.2 / 20.2 / 20.2。', cmd:'tps'},
+  {id:'deploy-log', g:'deploy', o:'codex', k:'日志', t:'启动日志无异常', c:'从本次 Starting 到当前，latest.log 无 ERROR / Exception / SEVERE / 区域查询失败。', e:'12:01 起扫描无命中；Quest 软依赖复核三项 true；数据库连接池与表结构校验通过。'},
+  {id:'deploy-backup', g:'deploy', o:'codex', k:'运维', t:'替换前备份可回滚', c:'本轮重启前保留 supervisor 原文件与轮换中间文件；数据库连接验证失败时可回滚到旧口令。', e:'受控运维档案已登记；公开文档不暴露生产路径、备份清单或口令内容。'},
+  {id:'deploy-repo', g:'deploy', o:'codex', k:'CI/Git', t:'GitHub 私有文档仓库', c:'GitHub 仅包含脱敏文档、验收页与进度 JSON；不含源码、插件 jar、第三方二进制、数据库转储或凭据；docs-check 校验 136/46/90、2744 用例与仓库边界。', e:'文档专用仓库 oMoSiKa/customrpg（private）；Actions Build 改为手动；Release 资产 0、Actions 制品 0。', cmd:'git ls-remote origin refs/heads/main'},
+  {id:'deploy-docs', g:'deploy', o:'codex', k:'文档', t:'文档口径同步', c:'README / CHANGELOG / CURRENT_STATE / PROJECT_MAP / COMMANDS_AND_PERMISSIONS / 本验收页均包含本轮功能与 2744 用例口径；GitHub 仅同步脱敏文档与验收状态。', e:'本轮文档与 136 项验收基线更新（46 可自测 / 90 玩家测）；未上传插件二进制、第三方二进制、源码或私有工具。'},
+  {id:'deploy-wg', g:'deploy', o:'codex', k:'日志', t:'WorldGuard 登录告警已修复', c:'玩家登录时不再出现 RegionManager#getApplicableRegions 的 NoSuchMethodException；启动 hook 显示 WorldGuard 已接入。', e:'09:37:49 玩家重登无告警；启动日志：WorldGuard：已接入（区域列表 + pvp 标记）。'},
+
+  /* ================= Core 底座 ================= */
+  {id:'core-help', g:'core', o:'codex', k:'命令', t:'动态帮助与版本', c:'/crpg help 列出已注册命令；未注册或无权访问的子命令不出现；/crpg version 返回 Core 版本。', e:'crpg version → CustomRPG-Core 0.1.0-SNAPSHOT。', cmd:'crpg version'},
+  {id:'core-stats', g:'core', o:'player', k:'视觉', t:'54 格属性面板', c:'打开 /crpg stats：左侧基础值、右侧装备后总值；装备/脱下/切换套装后数值即时更新，无残留。', cmd:'/crpg stats'},
+  {id:'core-level', g:'core', o:'player', k:'视觉', t:'等级与突破', c:'/crpg level 显示等级、经验、可用阶、下一阶门槛与缺少条件；满足条件时 /crpg level up 可突破。', cmd:'/crpg level'},
+  {id:'core-claimbox', g:'core', o:'player', k:'视觉', t:'公共待领取箱', c:'打开 /crpg claimbox；交易行、抽奖、发放失败等产物应统一进入此箱，可逐项或全部领取。', cmd:'/crpg claimbox'},
+  {id:'core-repair', g:'core', o:'player', k:'交互', t:'武器修理', c:'打开 /crpg repair；按 repair.yml 收取金币或点券，扣款失败自动退款；修理后耐久恢复。', cmd:'/crpg repair'},
+  {id:'core-attrs', g:'core', o:'player', k:'交互', t:'属性重算', c:'穿戴/脱下装备、切换套装、改变等级后，属性面板与 HUD 同步变化；不得出现负值、重复叠加或脱下残留。'},
+  {id:'core-combat', g:'core', o:'player', k:'交互', t:'九阶段伤害管线', c:'普通/技能/状态伤害均按九阶段结算；凡器隔离、跨阶压制、护盾吸收、吸血与反伤只结算一次；WorldGuard 取消伤害时不产生副作用。'},
+  {id:'core-vitals', g:'core', o:'player', k:'视觉', t:'生命/护盾/精力/状态', c:'受伤、治疗、护盾、精力消耗与状态图标在 HUD/面板正确变化；状态到期后不残留。'},
+  {id:'core-settle', g:'core', o:'player', k:'交互', t:'统一结算与托管', c:'交易、拍卖、商店、抽奖、奖励都走 Core settle；失败产物进待领取箱；重复点击不会重复扣款/发货。'},
+  {id:'core-audit', g:'core', o:'codex', k:'日志', t:'审计与对账', c:'管理员发放、结算、重启对账均有审计记录；/crpg admin check 保持 0 条待处理。', e:'启动日志“数据库代次已就绪，结算重启对账已补跑”。', cmd:'crpg admin check'},
+  {id:'core-menu-engine', g:'core', o:'codex', k:'日志', t:'菜单引擎', c:'菜单点击防抖 50ms、展示物清扫间隔 20 tick；关闭菜单后无幽灵物品。', e:'启动日志“菜单引擎已启动（点击防抖 50 ms，展示物清扫间隔 20 tick）”。'},
+  {id:'core-sets', g:'core', o:'player', k:'交互', t:'套装 2/3/4/5 件加成', c:'sets.yml 按模板 ID 计件；穿齐对应件数后属性正确累加，Lore 显示套装名、件数与激活档位；脱下、升阶或改词条后不残留。'},
+  {id:'core-two-handed', g:'core', o:'player', k:'交互', t:'双手武器限制', c:'双手武器只在主手生效并占用副手；不能把物品插入或使用副手；已有副手物品不会被清空；普通单手武器仍可双持。'},
+  {id:'core-durability', g:'core', o:'player', k:'交互', t:'武器耐久与完整修理', c:'RPG 武器每次成功攻击扣 1 耐久，默认 30；归零后属性、词条、宝石、套装失效但物品不碎；命令、NPC、铁匠台与副职代修均可修理，扣款失败退款。', cmd:'/crpg repair'},
+  {id:'core-expboost', g:'core', o:'codex', k:'命令', t:'限时经验倍率', c:'/crpg admin expboost start <倍率> <分钟> [来源|ALL]、list、stop 可用；KILL/QUEST/DUNGEON/ITEM 范围正确，未到期项重启恢复并写审计。', cmd:'crpg admin expboost list'},
+
+  /* ================= RPG 总菜单 ================= */
+  {id:'hub-open', g:'hub', o:'player', k:'视觉', t:'/crpg menu 打开 54 格总菜单', c:'输入 /crpg menu 立即打开 54 格“RPG 冒险总菜单”；标题、玩家名、返回/关闭按钮布局正常。', cmd:'/crpg menu', n:true},
+  {id:'hub-sections', g:'hub', o:'player', k:'交互', t:'五个子菜单可达', c:'理智美德、经济钱包、副本组队、交易选人、管理员工具均可进入并返回；金币/点券余额异步补刷，不阻塞开窗。', n:true},
+  {id:'hub-clock', g:'hub', o:'player', k:'交互', t:'菜单时钟发放', c:'/crpg menu clock 在快捷栏第 9 格或背包空位发放“RPG 冒险菜单”时钟；右键任意位置打开总菜单。', cmd:'/crpg menu clock', n:true},
+  {id:'hub-clock-rules', g:'hub', o:'player', k:'交互', t:'菜单时钟规则', c:'时钟不可丢弃、死亡保留；重复领取提示已在第几格；背包满时给出明确提示，不吞物品。', n:true},
+  {id:'hub-console', g:'hub', o:'codex', k:'命令', t:'控制台拒绝打开菜单', c:'控制台执行 /crpg menu 应返回“只有玩家才能打开 RPG 总菜单”，不得抛异常。', e:'crpg menu（控制台）→ 只有玩家才能打开 RPG 总菜单。', cmd:'crpg menu', n:true},
+  {id:'hub-admin', g:'hub', o:'player', k:'权限', t:'管理员工具入口', c:'OP 在总菜单看到管理员工具并可进入；普通玩家看不到或点击无效；管理员命令仍受权限节点约束。', n:true},
+
+  /* ================= 武器技能与宝石 ================= */
+  {id:'gear-instance', g:'gear', o:'codex', k:'命令', t:'物品实例字段完整', c:'发放的 RPG 物品应带 item_template、item_uid、item_tier、item_durability、item_gem_slots_open、item_gem_slots_max、词条与 soulbound/tradable 等 PDC 字段。', e:'圣盾壁垒战锤 NBT：item_template=bastion_warhammer_t2、item_tier=2、item_durability=30、item_gem_slots_open=1、item_gem_slots_max=4、item_uid=9afeb976...', cmd:'data get entity oMoSiKa Inventory', n:true},
+  {id:'gear-warhammer', g:'gear', o:'codex', k:'命令', t:'圣盾壁垒战锤已发放', c:'/crpg admin item give oMoSiKa bastion_warhammer_t2 成功；物品进入背包并显示正确名称、属性与技能。', e:'已发放到 Slot 0；custom_name=圣盾壁垒战锤；属性：生命+20 / 攻击+18 / 防御+14 / 护盾+12。', cmd:'crpg admin item give oMoSiKa bastion_warhammer_t2', n:true},
+  {id:'gear-skill-types', g:'gear', o:'codex', k:'配置', t:'8 种右键技能与 8 把样例武器', c:'weapon-skill 支持 8 种类型；skill_weapons_samples.yml 覆盖坦克/治疗/近战/远程各 2 把；模板可覆写精力、冷却、威力倍率。', e:'WeaponSkillType 8 项；物品模板 250 个；样例武器 8 把。', cmd:'crpg admin item list', n:true},
+  {id:'gear-skill-energy', g:'gear', o:'player', k:'交互', t:'技能精力与冷却', c:'右键武器释放技能：按模板扣除精力，进入冷却；精力不足或冷却中给出提示且不扣资源。', n:true},
+  {id:'gear-skill-tank-heal', g:'gear', o:'player', k:'交互', t:'坦克/治疗技能', c:'圣盾壁垒：25% 最大生命护盾 + 4.5 格震退 + 0.8x 钝击；圣光新星、生命礼赞按描述治疗或护盾；震地嘲讽 6 格拉怪并给 15% 护盾。', n:true},
+  {id:'gear-skill-melee-ranged', g:'gear', o:'player', k:'交互', t:'近战/远程技能', c:'猩红裂空斩、影袭突刺、奥术贯穿箭、霜星齐射的命中、位移、穿透与范围符合描述；不穿墙、不误伤友方。', n:true},
+  {id:'gear-gems', g:'gear', o:'codex', k:'配置', t:'T1–T5 宝石模板', c:'5 大系列 × T1–T5 共 25 个宝石模板；type=GEM，带系列/阶级标签与对应属性。', e:'模板列表含 gem_ruby_t1..t5；YAML 头注明 5 大系列 × 1~5 阶。', cmd:'crpg admin item list', n:true},
+  {id:'gear-socket', g:'gear', o:'player', k:'交互', t:'宝石镶嵌/拆卸', c:'/crpg gem 打开界面；可将宝石镶入已开孔位、拆卸已镶嵌宝石；属性即时生效，Lore 孔位同步。', cmd:'/crpg gem', n:true},
+  {id:'gear-punch', g:'gear', o:'player', k:'交互', t:'装备打孔', c:'手持装备执行 /crpg craft punch：按配置扣金币/材料，打通下一个孔；达到 max-gem-slots 后拒绝并提示。', cmd:'/crpg craft punch', n:true},
+  {id:'gear-synth-exact', g:'gear', o:'player', k:'交互', t:'5 合 1：同系必升', c:'5 颗同阶同系宝石 → 100% 产出该系列高一阶宝石；界面预览、扣料与产物一致。', cmd:'/crpg craft synth', n:true},
+  {id:'gear-synth-random', g:'gear', o:'player', k:'交互', t:'5 合 1：混搭随机', c:'5 颗非全同同阶宝石 → 100% 随机产出任意系列高一阶宝石；扣料后产物进入背包。', cmd:'/crpg craft synth', n:true},
+  {id:'gear-synth-cost', g:'gear', o:'player', k:'交互', t:'合成费用与属性', c:'合成按 gemSynthesisCostGold 扣金币，失败/取消不扣料；合成后的宝石属性与模板一致，可继续镶嵌。', n:true},
+
+  /* ================= Actions ================= */
+  {id:'actions-load', g:'actions', o:'codex', k:'日志', t:'动作配置加载', c:'启动日志显示动作配置已生效，当前 3 个动作；无解析错误。', e:'[CustomRPG-Actions] 动作配置已生效：3 个动作。'},
+  {id:'actions-combo', g:'actions', o:'player', k:'交互', t:'连招与前后摇', c:'武器 default-combo 可触发连招；前摇/后摇、取消窗口与冷却符合配置；切手/死亡正确中断。'},
+  {id:'actions-hit', g:'actions', o:'player', k:'交互', t:'命中几何与多目标', c:'扇形/直线/范围命中与配置一致；多目标只结算一次；BetterModel 动画与命中时机匹配。'},
+
+  /* ================= Sanity ================= */
+  {id:'sanity-value', g:'sanity', o:'player', k:'交互', t:'理智值与检定', c:'理智 0–100 随事件变化；检定使用 1d20 + 意志；成功/失败提示与数值一致。'},
+  {id:'sanity-bound', g:'sanity', o:'player', k:'交互', t:'崩溃 BOUND', c:'理智崩溃触发 BOUND 状态；状态持续、解除与免控条件符合配置；不重复触发。'},
+  {id:'sanity-virtue', g:'sanity', o:'player', k:'交互', t:'美德预设', c:'/crpg sanity virtue DAMAGE|HEAL|SHIELD 可查看/设置；只能脱战修改；战斗生效一次后按规则消耗。', cmd:'/crpg sanity virtue'},
+  {id:'sanity-region', g:'sanity', o:'player', k:'交互', t:'污染区理智', c:'进入 WorldGuard 污染区理智持续下降，离开后按规则恢复；区域查询失败时降级而不是报错。'},
+
+  /* ================= HUD ================= */
+  {id:'hud-toggle', g:'hud', o:'player', k:'视觉', t:'HUD 开关', c:'/crpg hud on|off 立即展开/收起角色面板；不等待下一 tick。', cmd:'/crpg hud', n:true},
+  {id:'hud-modes', g:'hud', o:'player', k:'视觉', t:'完整/精简模式', c:'/crpg hud full 显示完整面板；/crpg hud compact 只显示等级、生命/护盾、精力、理智/意志与最多 3 条状态。', cmd:'/crpg hud compact', n:true},
+  {id:'hud-persist', g:'hud', o:'player', k:'交互', t:'重登保持偏好', c:'切换模式/开关后退出重进，偏好保持；旧 hud_enabled 数据仍兼容。', n:true},
+  {id:'hud-colors', g:'hud', o:'player', k:'视觉', t:'资源阈值配色', c:'资源低于 25% 红色、25–50% 黄色、其余白色；经验百分比与 [可突破]/[满阶] 正确显示。', n:true},
+  {id:'hud-status-wallet', g:'hud', o:'player', k:'视觉', t:'状态别名与钱包通道', c:'眩晕/冻结/致盲/沉默/恐惧/诅咒/易伤/疯狂/再生/急速/护盾/力量/防御/经验加成均能显示；钱包 HUD 只在客户端注册通道时发送。', n:true},
+  {id:'hud-health', g:'hud', o:'codex', k:'配置', t:'血条缩放路径', c:'CraftEngine attribute.health-scaling.enable=false 时走插件自绘血条；不出现双血条或缩放错乱。', e:'CURRENT_STATE：damage-indicator.enable=false、attribute.health-scaling.enable=false、attribute.enable=false。'},
+
+  /* ================= Craft ================= */
+  {id:'craft-main', g:'craft', o:'player', k:'视觉', t:'制作主界面', c:'/crpg craft 打开制作主界面；分类、返回、材料数量与配方状态正确。', cmd:'/crpg craft'},
+  {id:'craft-ascend', g:'craft', o:'player', k:'交互', t:'材料升阶', c:'/crpg ascend 放入足量材料后升阶；成功率/加成显示与实际一致；失败退料规则正确。', cmd:'/crpg ascend'},
+  {id:'craft-gem-salvage', g:'craft', o:'player', k:'交互', t:'宝石与分解', c:'/crpg gem 与 /crpg salvage 可用；分解按阶级×品质产出碎片与主体材料，不吞装备。', cmd:'/crpg salvage'},
+  {id:'craft-preview', g:'craft', o:'player', k:'交互', t:'配方预览', c:'/crpg craft preview <配方> 显示材料清单、成功率来源与产出；不实际扣料。', cmd:'/crpg craft preview <配方>'},
+  {id:'craft-station', g:'craft', o:'player', k:'交互', t:'投影站台管理', c:'/crpg station place|remove|list|info 可用；只生成 BlockDisplay + Interaction，不放置真实方块；区域/世界白名单生效。', cmd:'/crpg station list'},
+  {id:'craft-station-gui', g:'craft', o:'player', k:'视觉', t:'站台统一 GUI', c:'右键投影站台打开配方、准备、炼制界面；非站台主人进入委托界面；制作菜单可直达打孔、锻造与炼药入口。'},
+  {id:'craft-hud', g:'craft', o:'player', k:'视觉', t:'站台 HUD 与评级', c:'站台上方 TextDisplay 显示配方/阶段/火候/稳定度；完美/精良/合格评级与额外产出符合规则。', n:true},
+  {id:'craft-heat', g:'craft', o:'player', k:'交互', t:'控火操作', c:'煽风、撤火、稳火三种操作可用；错火扣 20 稳定度并累计失误；稳定度归零爆炉，普通炼制不退已投入材料，站台委托退剩余托管材料。', n:true},
+  {id:'craft-commission', g:'craft', o:'player', k:'多人', t:'站台委托托管', c:'委托人提交整条配方材料；站台主接单后逐阶段扣托管料；完成发货，失败/取消/超时退回剩余材料。'},
+  {id:'craft-commission-safety', g:'craft', o:'codex', k:'运维', t:'站台委托安全边界', c:'订单/注册表损坏时 fail-closed 只读且不覆盖原文件；启动自动终止无会话的已接单并退剩余材料；关服中断退回已投入材料；退款重试幂等。'},
+  {id:'craft-limits-region', g:'craft', o:'player', k:'权限', t:'站台数量与区域限制', c:'每人每种站台上限 1、合计最多 2；unlimited 权限可绕过；区域白名单外拒绝放置。'},
+  {id:'craft-sound-config', g:'craft', o:'codex', k:'配置', t:'站台配置与音效', c:'启动读取 stations.yml 与 station-recipes/samples.yml，站台配方 4 条；GUI 操作有音效提示。', e:'CURRENT_STATE：站台配方 4 条；启动日志已读取新版 stations.yml 与 samples.yml。', n:true},
+
+  /* ================= Economy ================= */
+  {id:'eco-money', g:'economy', o:'player', k:'视觉', t:'金币余额', c:'/crpg money balance 显示金币余额，/crpg money ledger 显示最近流水；与数据库/Vault 数值一致。', cmd:'/crpg money balance'},
+  {id:'eco-token', g:'economy', o:'player', k:'视觉', t:'点券余额', c:'/crpg token balance 显示点券余额，/crpg token ledger 显示流水；点券商城扣款一致。', cmd:'/crpg token balance'},
+  {id:'eco-pay', g:'economy', o:'player', k:'多人', t:'转账', c:'/crpg money pay <玩家> <金额> 与 token pay 可转账；余额不足/自转/离线目标被拒绝；双方流水一致。', cmd:'/crpg money pay <玩家> <金额>'},
+  {id:'eco-top-admin-vault', g:'economy', o:'player', k:'交互', t:'排行/管理/Vault', c:'/crpg money top 排行正确；admin eco 加减有审计；Vault 经济桥可被第三方读取。'},
+
+  /* ================= Storage ================= */
+  {id:'storage-main', g:'storage', o:'player', k:'视觉', t:'36 格主仓', c:'/crpg storage 打开 36 格主仓；存入/取出/翻页正常，关闭后数据不丢（主仓没有玩家可用排序按钮）。', cmd:'/crpg storage'},
+  {id:'storage-overflow', g:'storage', o:'codex', k:'运维', t:'容量收缩溢出保护', c:'容量调小、槽位失效或 VIP 过期导致溢出时，超容量物品先写入待领取箱再清理原格；不得静默删除或掉地。'},
+  {id:'storage-bag', g:'storage', o:'player', k:'视觉', t:'9 个背包槽', c:'5 个金币槽 + 2 个 VIP 权限槽 + 2 个点券槽；解锁费用、占用率与权限门槛正确。'},
+  {id:'storage-trash', g:'storage', o:'player', k:'交互', t:'36 格垃圾箱', c:'放入垃圾箱后直接关闭，物品退回背包；背包满进待领取箱；只有“清空垃圾箱”才永久销毁。'},
+  {id:'storage-claimbox', g:'storage', o:'player', k:'视觉', t:'待领取箱', c:'/crpg claim 打开仓库待领取界面；all 一键领取；满包时保留并可重试。', cmd:'/crpg claim'},
+  {id:'storage-deposit', g:'storage', o:'player', k:'交互', t:'背包直存', c:'打开主仓或任意背包槽时，左键/Shift+左键点击自己背包物品即可存入当前页；不能拖放或刷出。', n:true},
+  {id:'storage-overview-data', g:'storage', o:'codex', k:'配置', t:'槽位总览与数据', c:'主仓 36 格、背包槽 9 个；slot overview 显示占用率与费用；playerdata/journal 正常写入。', e:'CURRENT_STATE：主仓 36 格、背包槽 9 个；MenuApi 晚绑定 ACTIVE。'},
+
+  /* ================= Trade ================= */
+  {id:'trade-request', g:'trade', o:'player', k:'多人', t:'交易请求', c:'/crpg trade <玩家> 发起请求；对方收到可点击消息；接受/拒绝/超时状态正确。', cmd:'/crpg trade <玩家>'},
+  {id:'trade-toggle', g:'trade', o:'player', k:'多人', t:'交易免打扰', c:'/crpg trade toggle 可拦截他人请求；命令、GUI 与主菜单显示状态一致；仅内存保存，退出登录后清除。', cmd:'/crpg trade toggle'},
+  {id:'trade-click', g:'trade', o:'player', k:'多人', t:'可点击接受/拒绝', c:'请求消息带 [✔ 接受] / [✖ 拒绝]；accept/deny 省略玩家名时处理当前待处理请求。', n:true},
+  {id:'trade-shift', g:'trade', o:'player', k:'多人', t:'Shift+右键快捷交易', c:'Shift+右键附近玩家可发起或接受交易；距离/权限/免打扰拦截正确。', n:true},
+  {id:'trade-flow', g:'trade', o:'player', k:'多人', t:'报价/锁定/确认', c:'双方放入物品与金币/点券，锁定后不可改价；双方确认才完成；取消/关窗解锁并退回。'},
+  {id:'trade-receipt', g:'trade', o:'player', k:'多人', t:'收据/税/赠送', c:'收据列出双方物品组数、金币/积分、税费与税后净额；单向赠送显示安全面板；日志与退款可查。', n:true},
+
+  /* ================= Market ================= */
+  {id:'market-browse', g:'market', o:'player', k:'视觉', t:'交易行浏览', c:'/crpg market 打开交易行；挂单列表、详情、翻页、返回正常。', cmd:'/crpg market'},
+  {id:'market-buy-orders', g:'market', o:'player', k:'交互', t:'收购单与供货', c:'/crpg market order 可手持样品发布收购单，押金=单价×数量；/crpg market supply 可部分/全部交货并扣交易税到账；取消或到期退剩余押金。', cmd:'/crpg market order'},
+  {id:'market-sell-buy', g:'market', o:'player', k:'交互', t:'挂单与一口价', c:'上架物品扣托管、下架退回；一口价购买扣款并发货；余额不足/背包满走待领取。'},
+  {id:'market-auction', g:'market', o:'player', k:'交互', t:'拍卖竞价', c:'出价先扣新、再退旧；最高出价/领先者/次数/下次最低价正确；结束结算给卖家与赢家。'},
+  {id:'market-sorts', g:'market', o:'player', k:'视觉', t:'五种排序', c:'即将到期 / 价格从低到高 / 价格从高到低 / 最新上架 / 热门竞价 均可用；默认即将到期。', n:true},
+  {id:'market-filter-search', g:'market', o:'player', k:'交互', t:'币种筛选与编号搜索', c:'全部/金币/积分筛选生效；搜索匹配名称、分类与编号；输入 #42 或 42 可定位。', n:true},
+  {id:'market-bids-summary', g:'market', o:'player', k:'视觉', t:'我的竞价与摘要', c:'“我的竞价”显示图标、领先/被超、冻结资金与剩余时间；摘要显示个人挂单/竞价；交付 payload 与对账正常。', n:true},
+
+  /* ================= Shop ================= */
+  {id:'shop-overview', g:'shop', o:'player', k:'视觉', t:'商店总览', c:'玩家执行 /crpg shop 直接打开商店总览；类型、ID、物品数、回收/折扣、理智门槛、营业状态可见。', cmd:'/crpg shop'},
+  {id:'shop-commands', g:'shop', o:'codex', k:'命令', t:'商店命令与列表', c:'menu/hub 打开总览；list 列出商店；open/buy/sell/wallet 可用；控制台仍执行 list。', e:'crpg shop list → mall_points [MALL] 点券商城、npc_blackmarket [NPC] 黑市掮客、system_general [SYSTEM] 杂货铺。', cmd:'crpg shop list'},
+  {id:'shop-tiers', g:'shop', o:'player', k:'交互', t:'四档购买', c:'左键 1、Shift+左键 8、右键 16、Shift+右键 64；数量受库存/余额/背包限制。', n:true},
+  {id:'shop-sellall', g:'shop', o:'player', k:'交互', t:'全部出售', c:'Shift+右键出售尝试全部；受背包数量、配额与单次 64 上限约束；配额满给出明确提示。', n:true},
+  {id:'shop-dynamic-receipt', g:'shop', o:'player', k:'视觉', t:'动态详情与收据', c:'库存、日限、折扣、NPC 钱包、背包数量每次刷新；收据用物品显示名并有成功/错误音效。', n:true},
+
+  /* ================= Lottery ================= */
+  {id:'lottery-draw', g:'lottery', o:'player', k:'交互', t:'抽奖', c:'/crpg lottery 打开奖池；单抽/连抽扣款正确；奖品进背包或待领取箱。', cmd:'/crpg lottery'},
+  {id:'lottery-weights', g:'lottery', o:'player', k:'视觉', t:'权重与保底', c:'概率公开、权重与保底计数正确；达到保底必出对应奖励；不重复扣款。'},
+  {id:'lottery-journal', g:'lottery', o:'codex', k:'日志', t:'抽奖审计', c:'draw-journal 写入每次抽奖；manual-review.log 记录异常；重启后可对账。'},
+
+  /* ================= Redeem ================= */
+  {id:'redeem-use', g:'redeem', o:'player', k:'交互', t:'兑换码', c:'/crpg redeem <code> 核销成功；奖励进背包/待领取箱；无效/过期/已用给出明确提示。', cmd:'/crpg redeem <code>'},
+  {id:'redeem-admin', g:'redeem', o:'codex', k:'命令', t:'批次生成与管理', c:'/crpg admin redeem generate|list|status 可创建单码/批量码、查看批次与核销状态；批次与 attempts 文件正确。', cmd:'crpg admin redeem list'},
+  {id:'redeem-limits', g:'redeem', o:'player', k:'交互', t:'次数/过期限制', c:'每码限领次数、过期时间、玩家冷却生效；并发核销不超发。'},
+
+  /* ================= Dungeon ================= */
+  {id:'dungeon-party', g:'dungeon', o:'player', k:'多人', t:'组队', c:'/crpg party create|invite|accept|leave|list 可用；人数上限按副本收紧，队长离线超时自动转移；当前没有手动转交队长或职业限制。', cmd:'/crpg party list'},
+  {id:'dungeon-enter', g:'dungeon', o:'player', k:'多人', t:'副本进入/离开', c:'/crpg dungeon 选择副本并进入；实例、计时、退出与重进规则正确。', cmd:'/crpg dungeon'},
+  {id:'dungeon-clear', g:'dungeon', o:'player', k:'多人', t:'通关与战报', c:'通关触发计时结算、战报与奖励；DungeonClearEvent 只发一次；失败/超时正确清理。'},
+  {id:'dungeon-limits-region', g:'dungeon', o:'player', k:'多人', t:'次数与区域', c:'每日次数/冷却生效；WorldGuard 边界与 MythicMobs 怪物正常；越界/脱战处理正确。'},
+
+  /* ================= Quest ================= */
+  {id:'quest-list', g:'quest', o:'player', k:'视觉', t:'任务列表与进度', c:'/crpg quest 打开任务总览；主线/支线/每日页签、可接/进行中/可交付/已完成状态与进度正确。', cmd:'/crpg quest'},
+  {id:'quest-categories', g:'quest', o:'player', k:'视觉', t:'任务分类页签', c:'顶部“全部 / 主线 / 支线 / 每日”页签可切换；计数、图标、章节与当前页签标记正确；从详情返回时保留原分类。'},
+  {id:'quest-npc-menu', g:'quest', o:'player', k:'交互', t:'右键 NPC 任务菜单', c:'给任务配置 start-npc / end-npc 后，右键对应 MythicMobs NPC 打开对话菜单：可交付置顶、可接取其次、进行中最后；点击后刷新。'},
+  {id:'quest-flow', g:'quest', o:'player', k:'交互', t:'前置流程树', c:'主线前置未完成时显示锁定原因；完成后可接，auto-accept 正确接取；章节、不可放弃与完成顺序符合 quests.yml。'},
+  {id:'quest-advancements', g:'quest', o:'player', k:'交互', t:'L 键动态成就页', c:'主线/支线分别出现在原版 L 键「主线任务」「支线任务」页签；任务菜单“刷新 L 键成就页”可重新同步状态与坐标。'},
+  {id:'quest-dialog', g:'quest', o:'player', k:'交互', t:'NPC 对话接取/交付', c:'与 MythicMobs NPC 对话可接取/推进/交付任务；开始/结束 NPC 与 npcs.yml 的位置、标题、问候语一致；对话选项与奖励正确。'},
+  {id:'quest-objectives', g:'quest', o:'player', k:'多人', t:'击杀/副本目标', c:'击杀指定怪物、通关指定副本会计数；组队共享规则正确；不重复计数。'},
+  {id:'quest-softdepend', g:'quest', o:'codex', k:'日志', t:'软依赖晚绑定', c:'Quest 启动晚于 Dungeon/MythicMobs/WorldGuard 时，40 tick 后复核为 true，不永久停在 false。', e:'启动日志：Quest 软依赖复核 副本=true、MythicMobs=true、区域=true。'},
+  {id:'quest-config', g:'quest', o:'codex', k:'配置', t:'任务、NPC 与成就桥接', c:'启动日志报告任务数、NPC 数与 L 键动态成就页状态；npcs.yml 可加载；PacketEvents 为 softdepend，缺失时任务菜单仍可打开。', e:'12:01 日志：3 条任务、2 个 NPC；L 键动态成就页=true；PacketEvents 2.14.0 已加载。', cmd:'Get-Content logs/latest.log | Select-String "CustomRPG-Quest"'},
+
+  /* ================= Security ================= */
+  {id:'security-status', g:'security', o:'codex', k:'命令', t:'安全状态', c:'/crpgsecurity status 可用，显示启动审查与运行时快照。', e:'扫描时间 2026-12-10T04:01:33Z；已扫描 28 个插件。', cmd:'crpgsecurity status'},
+  {id:'security-scan', g:'security', o:'codex', k:'日志', t:'启动期扫描', c:'扫描全部第三方插件；每个插件有审查结果；不因单个插件异常中断。', e:'已扫描 28 个插件；BLOCK 0。'},
+  {id:'security-warns', g:'security', o:'codex', k:'日志', t:'WARN 明细', c:'3 条 WARN 均为 writes-inventory；隔离名单为空；无需放行来源。', e:'FakePlayerPlugin / mcdev-probe-paper / ViaVersion。'},
+  {id:'security-audit', g:'security', o:'codex', k:'运维', t:'审计页与快照', c:'审计页仅本机可访问，管理端口见内部运维记录；audit.jsonl 正常轮转；运行时快照可开。', e:'审计文件 4.0 KB；运行时快照：关，周期 60s。'},
+
+  /* ================= FPP 与第三方 ================= */
+  {id:'fpp-help', g:'compat', o:'player', k:'视觉', t:'FPP 中文帮助', c:'/fpp help 的命令描述、参数说明与示例均为中文，无英文残留。', cmd:'/fpp help', n:true},
+  {id:'fpp-gui', g:'compat', o:'player', k:'视觉', t:'FPP 中文 GUI', c:'主菜单、租赁、假人列表、全局设置、假人设置、健康检查、状态文案均为中文；CJK 换行正常。', n:true},
+  {id:'fpp-language', g:'compat', o:'codex', k:'文件', t:'FPP 语言文件', c:'language/en.yml 为中文内容，大小与 SHA256 与记录一致。', e:'38,417 bytes；SHA256 6A6CA2FE9236（CURRENT_STATE）。'},
+  {id:'lunge', g:'compat', o:'codex', k:'日志', t:'RpgLungeCollision', c:'插件已加载，依赖 MythicMobs 5.14.0；rpgcorebeginlunge 等冲锋机制可用。', e:'Server Plugins (29) 含 RpgLungeCollision；无加载异常。', n:true},
+  {id:'craftengine-mythic', g:'compat', o:'codex', k:'日志', t:'CraftEngine / MythicMobs', c:'CraftEngine 兼容 hook 全部成功；MythicMobs 载入 5 个对话定义；无 Failed to hook。', e:'CraftEngine 8 个 hook 成功；MythicMobs Loaded 5 dialog definition(s)。'},
+  {id:'papi-perms-vault-packets', g:'compat', o:'player', k:'交互', t:'PAPI / 权限 / Vault / PacketEvents', c:'PAPI crpg 变量可解析；LuckPerms 权限与 VIP 仓库槽生效；Vault 经济桥可读；PacketEvents 固定 2.14.0。', e:'PAPI 2.12.3 / LuckPerms 5.5.93 / Vault 1.7.3-b131 / PacketEvents 2.14.0 已加载。'},
+
+  /* ================= 运维与回归 ================= */
+  {id:'ops-restart', g:'ops', o:'codex', k:'运维', t:'优雅重启', c:'广播后 stop；受控回滚点建立；守护进程拉起；Done 出现；玩家可重连。', e:'12:00 完成数据库口令轮换 → 12:01:40 Done (19.885s)；29 插件、TPS 20.2、0 审计上报。'},
+  {id:'ops-rollback', g:'ops', o:'codex', k:'运维', t:'备份与回滚点', c:'重启前已建立受控回滚点，jar 与配置替换前后可核对；回滚步骤有文档，公开文档不暴露生产路径。', e:'12:00 数据库轮换与 12:01 重启前均有受控回滚点；PROJECT_MAP 只保留脱敏规则。'},
+  {id:'ops-data', g:'ops', o:'player', k:'交互', t:'玩家数据与对账', c:'重启后背包、仓库、余额、任务进度、假人数据不丢；结算重启对账补跑；无重复扣款。', e:'FPP 恢复 21 个背包与 21 条 XP；Core 结算重启对账已补跑。'},
+  {id:'ops-stability', g:'ops', o:'codex', k:'稳定性', t:'持续稳定性', c:'重启后 10 分钟 TPS ≥ 19.5；30 分钟内 latest.log 无 ERROR/Exception；无自动重复拉起。', e:'12:01 起 TPS 20.2/20.2/20.2，启动日志无异常；10/30 分钟持续观察待补。'},
+  {id:'ops-tree-page', g:'ops', o:'codex', k:'文档', t:'树、README 与验收页', c:'PROJECT_MAP 是可验收的功能/模块树；README 有 136 项验收入口；本页可筛选、勾选、保存、导出，并生成脱敏 GitHub 摘要。', e:'PROJECT_MAP 快照 2026-12-10；README 已加入 acceptance.html；本页 localStorage 保存。', n:true}
+];
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const groupById = Object.fromEntries(GROUPS.map(g => [g.id, g]));
+const collapsed = new Set();
+let state = loadState();
+let filters = { q:'', owner:'', group:'', status:'' };
+let searchTimer = null;
+
+function loadState(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; }
+  catch { return {}; }
+}
+function saveState(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+function statusOf(id){ return state[id] || 'todo'; }
+function isPass(id){ return state[id] === 'pass'; }
+function isFail(id){ return state[id] === 'fail'; }
+function saveAndRender(){ saveState(); render(); }
+
+function matches(item){
+  const q = filters.q.toLowerCase();
+  if (filters.owner && item.o !== filters.owner) return false;
+  if (filters.group && item.g !== filters.group) return false;
+  const st = statusOf(item.id);
+  if (filters.status && st !== filters.status) return false;
+  if (!q) return true;
+  const g = groupById[item.g];
+  const hay = [item.t, item.c, item.e, item.cmd, item.k, g?.name, g?.desc].join(' ').toLowerCase();
+  return hay.includes(q);
+}
+
+function countsFor(list){
+  let pass=0, fail=0;
+  for (const it of list){ if (isPass(it.id)) pass++; else if (isFail(it.id)) fail++; }
+  return { total:list.length, pass, fail, todo:list.length-pass-fail };
+}
+
+function renderTreeNav(){
+  const nav = $('#treeNav');
+  nav.innerHTML = GROUPS.map(g => {
+    const list = ITEMS.filter(i => i.g === g.id);
+    const c = countsFor(list);
+    const pct = c.total ? Math.round(c.pass / c.total * 100) : 0;
+    return `<a class="tree-chip" href="#group-${g.id}" title="${esc(g.desc)}">
+      <span>${g.icon}</span><span>${esc(g.name)}</span><b>${c.pass}/${c.total}</b>
+      <span class="mini"><i style="width:${pct}%"></i></span>
+    </a>`;
+  }).join('');
+}
+
+function renderItem(it){
+  const st = statusOf(it.id);
+  const checked = st === 'pass' ? 'checked' : '';
+  const itemCls = st === 'pass' ? 'pass' : (st === 'fail' ? 'fail' : '');
+  const ownerCls = it.o === 'codex' ? 'codex' : 'player';
+  const ownerTxt = it.o === 'codex' ? '我可测试' : '需玩家测试';
+  const cmd = it.cmd ? `<div class="cmd-row"><code>${esc(it.cmd)}</code><button class="copy" type="button" data-copy="${esc(it.cmd)}">复制</button></div>` : '';
+  const evidence = it.e ? `<details class="evidence"><summary>查看证据</summary><p>${esc(it.e)}</p></details>` : '';
+  const tag = it.n ? '<span class="badge new">本轮新增</span>' : '';
+  return `<article class="item ${itemCls}" data-item="${esc(it.id)}">
+    <label class="check" title="标记通过">
+      <input type="checkbox" data-check="${esc(it.id)}" ${checked} aria-label="通过：${esc(it.t)}">
+      <span class="box"></span>
+    </label>
+    <div class="item-body">
+      <div class="title-row">
+        <h3>${esc(it.t)}</h3>
+        <span class="badge ${ownerCls}">${ownerTxt}</span>
+        <span class="badge">${esc(it.k)}</span>
+        ${tag}
+      </div>
+      <p class="criteria">${esc(it.c)}</p>
+      ${cmd}
+      ${evidence}
+    </div>
+    <button class="fail-btn ${st==='fail'?'active':''}" type="button" data-fail="${esc(it.id)}" title="标记问题">!</button>
+  </article>`;
+}
+
+function render(){
+  const filtered = ITEMS.filter(matches);
+  const all = countsFor(ITEMS);
+  const total = all.total;
+  const pct = total ? Math.round(all.pass / total * 100) : 0;
+  $('#pct').textContent = pct + '%';
+  $('#ring').style.background = `conic-gradient(var(--green) ${pct}%, rgba(255,255,255,.08) 0)`;
+  $('#statPass').textContent = all.pass;
+  $('#statFail').textContent = all.fail;
+  $('#statTodo').textContent = all.todo;
+  $('#statCodex').textContent = ITEMS.filter(i => i.o === 'codex').length;
+  $('#statPlayer').textContent = ITEMS.filter(i => i.o === 'player').length;
+  $('#filterCount').textContent = `显示 ${filtered.length} / ${total} 项`;
+
+  const app = $('#app');
+  if (!filtered.length){
+    app.innerHTML = `<div class="empty"><strong>没有匹配的验收项</strong>换个关键词，或把筛选器恢复为“全部”。</div>`;
+    renderTreeNav();
+    return;
+  }
+  app.innerHTML = GROUPS.map(g => {
+    const list = filtered.filter(i => i.g === g.id);
+    if (!list.length) return '';
+    const c = countsFor(list);
+    const cp = c.total ? Math.round(c.pass / c.total * 100) : 0;
+    const isCollapsed = collapsed.has(g.id);
+    return `<section class="section ${isCollapsed?'collapsed':''}" id="group-${g.id}">
+      <div class="section-card">
+        <div class="section-head" data-toggle-section="${g.id}">
+          <div class="sec-icon">${g.icon}</div>
+          <div class="sec-title"><h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p></div>
+          <div class="sec-count"><strong>${c.pass} / ${c.total}</strong><span>${c.fail ? c.fail + ' 个问题' : '点击标题折叠'}</span>
+            <div class="sec-progress"><i style="width:${cp}%"></i></div>
+          </div>
+          <span class="chev">▾</span>
+        </div>
+        <div class="items">${list.map(renderItem).join('')}</div>
+      </div>
+    </section>`;
+  }).join('');
+  renderTreeNav();
+}
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function download(name, text, type){
+  const blob = new Blob([text], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportMarkdown(){
+  const now = new Date();
+  const all = countsFor(ITEMS);
+  const lines = [
+    '# CustomRPG 验收记录',
+    '',
+    `- 导出时间：${now.toLocaleString('zh-CN')}`,
+    `- 进度：${all.pass} / ${all.total} 通过，${all.fail} 个问题`,
+    ''
+  ];
+  for (const g of GROUPS){
+    const list = ITEMS.filter(i => i.g === g.id);
+    if (!list.length) continue;
+    const c = countsFor(list);
+    lines.push(`## ${g.icon} ${g.name}（${c.pass}/${c.total}）`, '');
+    for (const it of list){
+      const st = statusOf(it.id);
+      const mark = st === 'pass' ? 'x' : (st === 'fail' ? '!' : ' ');
+      const owner = it.o === 'codex' ? '我可测试' : '需玩家测试';
+      lines.push(`- [${mark}] ${it.t} · ${owner} · ${it.k}`);
+      lines.push(`  - 验收：${it.c}`);
+      if (it.cmd) lines.push(`  - 命令：\`${it.cmd}\``);
+    }
+    lines.push('');
+  }
+  download(`customrpg-acceptance-${new Date().toISOString().slice(0,10)}.md`, lines.join('\n'), 'text/markdown');
+  toast('已导出 Markdown');
+}
+
+function cleanState(){
+  const clean = {};
+  for (const it of ITEMS){
+    if (state[it.id] === 'pass' || state[it.id] === 'fail') clean[it.id] = state[it.id];
+  }
+  return clean;
+}
+
+function buildSyncPayload(){
+  const all = countsFor(ITEMS);
+  return {
+    schemaVersion: 1,
+    ...SNAPSHOT,
+    generatedAt: new Date().toISOString(),
+    summary: {
+      total: all.total,
+      pass: all.pass,
+      fail: all.fail,
+      todo: all.todo,
+      codex: ITEMS.filter(i => i.o === 'codex').length,
+      player: ITEMS.filter(i => i.o === 'player').length
+    },
+    groups: GROUPS.map(g => {
+      const c = countsFor(ITEMS.filter(i => i.g === g.id));
+      return { id:g.id, name:g.name, total:c.total, pass:c.pass, fail:c.fail, todo:c.todo };
+    }),
+    state: cleanState()
+  };
+}
+
+function buildGitHubSummary(){
+  const p = buildSyncPayload();
+  const lines = [
+    `### CustomRPG 验收进度 ${p.summary.pass}/${p.summary.total}`,
+    '',
+    `- 快照：${p.snapshotDate} · Paper ${p.paper} · ${p.plugins} 个插件`,
+    `- 通过 / 问题 / 待验：${p.summary.pass} / ${p.summary.fail} / ${p.summary.todo}`,
+    `- 我可测试 / 需玩家测试：${p.summary.codex} / ${p.summary.player}`,
+    ''
+  ];
+  for (const g of p.groups) lines.push(`- ${g.name}：${g.pass}/${g.total}${g.fail ? `，问题 ${g.fail}` : ''}`);
+  const failures = ITEMS.filter(i => state[i.id] === 'fail');
+  if (failures.length){
+    lines.push('', '#### 待处理问题', '');
+    for (const it of failures) lines.push(`- ${it.t}（${groupById[it.g]?.name || it.g}）`);
+  }
+  lines.push('', '> 仅同步脱敏验收状态；不上传插件 jar、第三方二进制或私有工具源码。');
+  return lines.join('\n');
+}
+
+function exportJson(){
+  const payload = buildSyncPayload();
+  download(`acceptance-progress-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+  toast('已导出 GitHub 同步 JSON');
+}
+
+function copySummary(){
+  const text = buildGitHubSummary();
+  if (navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(text)
+      .then(() => toast('GitHub 摘要已复制'))
+      .catch(() => toast('复制失败，请先导出 JSON'));
+    return;
+  }
+  toast('浏览器不支持剪贴板，请先导出 JSON');
+}
+
+function importJson(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const next = parsed && parsed.state ? parsed.state : parsed;
+      if (!next || typeof next !== 'object' || Array.isArray(next)) throw new Error('格式不对');
+      const clean = {};
+      for (const [id, v] of Object.entries(next)){
+        if (ITEMS.some(i => i.id === id) && (v === 'pass' || v === 'fail')) clean[id] = v;
+      }
+      state = clean;
+      saveAndRender();
+      toast(`已导入 ${Object.keys(clean).length} 条记录`);
+    } catch (e){
+      toast('导入失败：' + e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- events ---------- */
+$('#search').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { filters.q = e.target.value.trim(); render(); }, 120);
+});
+$('#owner').addEventListener('change', e => { filters.owner = e.target.value; render(); });
+$('#group').addEventListener('change', e => { filters.group = e.target.value; render(); });
+$('#status').addEventListener('change', e => { filters.status = e.target.value; render(); });
+$('#expandAll').addEventListener('click', () => { collapsed.clear(); render(); });
+$('#collapseAll').addEventListener('click', () => { GROUPS.forEach(g => collapsed.add(g.id)); render(); });
+$('#reset').addEventListener('click', () => {
+  if (!confirm('确定清空所有勾选与问题标记？此操作不可撤销。')) return;
+  state = {}; saveAndRender(); toast('已重置');
+});
+$('#exportMd').addEventListener('click', exportMarkdown);
+$('#exportJson').addEventListener('click', exportJson);
+$('#copySummary').addEventListener('click', copySummary);
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (f) importJson(f);
+  e.target.value = '';
+});
+
+$('#app').addEventListener('change', e => {
+  const id = e.target?.dataset?.check;
+  if (!id) return;
+  if (e.target.checked) state[id] = 'pass'; else delete state[id];
+  saveAndRender();
+});
+$('#app').addEventListener('click', e => {
+  const failId = e.target?.dataset?.fail;
+  if (failId){
+    if (state[failId] === 'fail') delete state[failId]; else state[failId] = 'fail';
+    saveAndRender();
+    return;
+  }
+  const copy = e.target?.dataset?.copy;
+  if (copy){
+    navigator.clipboard?.writeText(copy).then(() => toast('命令已复制')).catch(() => toast('复制失败，请手动选择'));
+    return;
+  }
+  const toggle = e.target.closest?.('[data-toggle-section]')?.dataset?.toggleSection;
+  if (toggle){
+    if (collapsed.has(toggle)) collapsed.delete(toggle); else collapsed.add(toggle);
+    render();
+  }
+});
+
+/* ---------- boot ---------- */
+$('#group').innerHTML = '<option value="">全部模块</option>' + GROUPS.map(g => `<option value="${g.id}">${g.icon} ${esc(g.name)}</option>`).join('');
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+name: Docs Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-check:
+    name: 文档与仓库边界校验
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Validate acceptance progress
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+
+          const file = 'docs/acceptance-progress.json';
+          const failures = [];
+          let data;
+
+          try {
+            data = JSON.parse(fs.readFileSync(file, 'utf8'));
+          } catch (error) {
+            console.error(`::error file=${file}::无法读取或解析验收进度 JSON：${error.message}`);
+            process.exit(1);
+          }
+
+          function expect(label, actual, expected) {
+            if (actual !== expected) {
+              failures.push(`${label} 应为 ${expected}，实际为 ${String(actual)}`);
+            }
+          }
+
+          const groups = Array.isArray(data.groups) ? data.groups : [];
+          if (!Array.isArray(data.groups)) {
+            failures.push('groups 必须是数组');
+          }
+
+          let groupTotal = 0;
+          groups.forEach((group, index) => {
+            if (!group || !Number.isInteger(group.total)) {
+              failures.push(`groups[${index}].total 必须是整数`);
+              return;
+            }
+            groupTotal += group.total;
+          });
+
+          expect('groups total 求和', groupTotal, 136);
+          expect('summary.codex', data.summary?.codex, 46);
+          expect('summary.player', data.summary?.player, 90);
+          expect('tests.cases', data.tests?.cases, 2744);
+          expect('tests.failed', data.tests?.failed, 0);
+
+          if (failures.length > 0) {
+            for (const failure of failures) {
+              console.error(`::error file=${file} title=验收基线不一致::${failure}`);
+            }
+            process.exit(1);
+          }
+
+          console.log('验收进度通过：136 项、46 可测、90 玩家测试、2744 用例、0 失败。');
+          NODE
+
+      - name: Validate acceptance page
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+          const { spawnSync } = require('node:child_process');
+
+          const file = 'docs/acceptance.html';
+          const failures = [];
+          let html;
+
+          try {
+            html = fs.readFileSync(file, 'utf8');
+          } catch (error) {
+            console.error(`::error file=${file}::无法读取验收页面：${error.message}`);
+            process.exit(1);
+          }
+
+          for (const expected of [136, 46, 90]) {
+            const token = new RegExp(`(^|[^0-9])${expected}([^0-9]|$)`);
+            if (!token.test(html)) {
+              failures.push(`页面缺少独立数值 ${expected}`);
+            }
+          }
+
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let checked = 0;
+
+          scripts.forEach((match, index) => {
+            const attributes = match[1] || '';
+            const source = match[2] || '';
+            if (/\bsrc\s*=/i.test(attributes)) {
+              return;
+            }
+
+            const tempFile = path.join(os.tmpdir(), `crpg-acceptance-script-${index}.js`);
+            fs.writeFileSync(tempFile, source, 'utf8');
+            const result = spawnSync(process.execPath, ['--check', tempFile], {
+              encoding: 'utf8'
+            });
+            fs.rmSync(tempFile, { force: true });
+            checked += 1;
+
+            if (result.status !== 0) {
+              const detail = (result.stderr || result.error?.message || '未知语法错误').trim();
+              failures.push(`第 ${index + 1} 个 script 块未通过 node --check：${detail}`);
+            }
+          });
+
+          if (checked === 0) {
+            failures.push('未找到可校验的内联 script 块');
+          }
+
+          if (failures.length > 0) {
+            for (const failure of failures) {
+              console.error(`::error file=${file} title=验收页面校验失败::${failure}`);
+            }
+            process.exit(1);
+          }
+
+          console.log(`验收页面通过：136/46/90 数值完整，${checked} 个内联 script 块语法正确。`);
+          NODE
+
+      - name: Enforce docs-only boundary
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { spawnSync } = require('node:child_process');
+
+          const result = spawnSync('git', ['ls-files', '-z'], {
+            encoding: 'buffer',
+            maxBuffer: 16 * 1024 * 1024
+          });
+
+          if (result.status !== 0) {
+            const detail = result.stderr?.toString('utf8').trim() || '无法读取 git 文件清单';
+            console.error(`::error title=仓库边界检查失败::${detail}`);
+            process.exit(1);
+          }
+
+          const files = result.stdout.toString('utf8').split('\0').filter(Boolean);
+          const selfFile = '.github/workflows/docs-check.yml';
+          const forbiddenPath = /\.(?:java|kt|kts|jar|zip|class|db|sql|env|pem|key|p12|pfx)$/i;
+          const secretDirectory = /(^|\/)secrets(\/|$)/i;
+          const failures = [];
+          let textFiles = 0;
+
+          for (const file of files) {
+            if (forbiddenPath.test(file)) {
+              failures.push({
+                rule: '禁止的文件类型',
+                file,
+                detail: '源码、制品、数据库、环境或凭据文件不得进入文档仓库'
+              });
+            }
+            if (secretDirectory.test(file)) {
+              failures.push({
+                rule: '禁止的目录',
+                file,
+                detail: '仓库内不得出现 secrets 目录'
+              });
+            }
+          }
+
+          const contentRules = [
+            {
+              rule: '内网地址',
+              pattern: /192\.168\./,
+              detail: '发现 192.168 私网地址片段'
+            },
+            {
+              rule: '内网地址',
+              pattern: /(^|[^0-9])10\.\d{1,3}\.\d{1,3}\./,
+              detail: '发现 10 网段私网地址片段'
+            },
+            {
+              rule: '内网地址',
+              pattern: /172\.(?:1[6-9]|2[0-9]|3[01])\./,
+              detail: '发现 172.16-31 私网地址片段'
+            },
+            {
+              rule: 'GitHub PAT',
+              pattern: /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
+              detail: '发现疑似 GitHub 个人访问令牌'
+            },
+            {
+              rule: 'GitHub PAT',
+              pattern: /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+              detail: '发现疑似 GitHub 细粒度访问令牌'
+            },
+            {
+              rule: '高权限凭据标记',
+              pattern: /\b(?:rcon|ssh|panel|admin|db|database|mysql)[._-]?(?:password|passwd|secret|token)\b\s*[:=]/i,
+              detail: '发现面板、SSH、RCON 或数据库凭据赋值标记'
+            },
+            {
+              rule: '口令赋值标记',
+              pattern: /\b(?:password|passwd|pwd)\s*[:=]\s*[^\s"'`]+/i,
+              detail: '发现疑似口令赋值'
+            },
+            {
+              rule: '中文口令标记',
+              pattern: /(?:RCON|SSH|面板|后台|管理后台|数据库|MySQL)(?:密码|口令|密钥|令牌)\s*[:：=]/i,
+              detail: '发现中文高权限凭据赋值标记'
+            }
+          ];
+
+          function asText(buffer) {
+            if (buffer.includes(0)) {
+              return null;
+            }
+            const text = buffer.toString('utf8');
+            return text.includes('\uFFFD') ? null : text;
+          }
+
+          for (const file of files) {
+            if (file === selfFile) {
+              continue;
+            }
+            let buffer;
+            try {
+              buffer = fs.readFileSync(file);
+            } catch (error) {
+              failures.push({
+                rule: '文件读取失败',
+                file,
+                detail: error.message
+              });
+              continue;
+            }
+
+            const text = asText(buffer);
+            if (text === null) {
+              continue;
+            }
+            textFiles += 1;
+
+            const lines = text.split(/\r?\n/);
+            for (const rule of contentRules) {
+              for (let index = 0; index < lines.length; index += 1) {
+                if (rule.pattern.test(lines[index])) {
+                  failures.push({
+                    rule: rule.rule,
+                    file,
+                    line: index + 1,
+                    detail: rule.detail
+                  });
+                }
+              }
+            }
+          }
+
+          if (failures.length > 0) {
+            for (const failure of failures) {
+              const location = failure.line ? `file=${failure.file},line=${failure.line}` : `file=${failure.file}`;
+              console.error(`::error ${location} title=${failure.rule}::${failure.detail}（内容已省略）`);
+            }
+            process.exit(1);
+          }
+
+          console.log(`仓库边界通过：${files.length} 个跟踪文件，扫描 ${textFiles} 个文本文件。`);
+          NODE
