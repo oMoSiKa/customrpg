@@ -4,7 +4,6 @@
   "snapshotDate": "2026-12-10",
   "deployedAt": "2026-12-10T12:57:02+08:00",
   "dbSecretRotatedAt": "2026-12-10T12:00:25+08:00",
-  "docsBaselineCommit": "1fb920e",
   "generatedAt": "2026-12-10T13:07:27+08:00",
   "paper": "26.3",
   "plugins": 29,
