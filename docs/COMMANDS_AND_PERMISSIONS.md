@@ -209,7 +209,7 @@
 | `/crpg admin reload` | 异步热重载配置 | `customrpg.admin.reload` |
 | `/crpg admin check [source] [页码]` | 汇总各插件上报的待办；只读 | `customrpg.admin` |
 | `/crpg admin check retry <source> <id>` | 请求对应上报方重试单条待办 | `customrpg.admin` |
-| `/crpg admin item give <玩家> <模板id> [数量 1-64]` | 发放 RPG 物品；背包满时进入待领取箱 | `customrpg.admin.item` |
+| `/crpg admin item give <玩家> <模板id> [数量 1-64]` | 发放 RPG 物品；在线优先背包，离线或背包满时进入核心待领取箱 | `customrpg.admin.item` |
 | `/crpg admin item list [关键字] [页码]` | 列出当前加载的物品模板 | `customrpg.admin.item` |
 | `/crpg admin item probe <模板id>` | 在内存中造物并检查原版属性修饰、附魔与 Lore | `customrpg.admin.item` |
 | `/crpg admin stats <玩家> [cached]` | 查看玩家最终属性；不带 `cached` 时强制重算 | `customrpg.admin.item` |

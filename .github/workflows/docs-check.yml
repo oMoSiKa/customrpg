@@ -65,7 +65,7 @@ jobs:
           expect('groups total 求和', groupTotal, 136);
           expect('summary.codex', data.summary?.codex, 46);
           expect('summary.player', data.summary?.player, 90);
-          expect('tests.cases', data.tests?.cases, 2744);
+          expect('tests.cases', data.tests?.cases, 2745);
           expect('tests.failed', data.tests?.failed, 0);
 
           if (failures.length > 0) {
@@ -75,7 +75,7 @@ jobs:
             process.exit(1);
           }
 
-          console.log('验收进度通过：136 项、46 可测、90 玩家测试、2744 用例、0 失败。');
+          console.log('验收进度通过：136 项、46 可测、90 玩家测试、2745 用例、0 失败。');
           NODE
 
       - name: Validate acceptance page
@@ -163,7 +163,7 @@ jobs:
 
           const files = result.stdout.toString('utf8').split('\0').filter(Boolean);
           const selfFile = '.github/workflows/docs-check.yml';
-          const forbiddenPath = /\.(?:java|kt|kts|jar|zip|class|db|sql|env|pem|key|p12|pfx)$/i;
+          const forbiddenPath = /\.(?:java|kt|kts|jar|zip|7z|rar|tar|gz|bundle|exe|class|db|sql|env|pem|key|p12|pfx)$/i;
           const secretDirectory = /(^|\/)secrets(\/|$)/i;
           const failures = [];
           let textFiles = 0;
