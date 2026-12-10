@@ -12,7 +12,7 @@
 - 15 个 CustomRPG jar 与当前源码构建产物完成全量哈希核对，线上 `15/15` 一致；本地分发包已刷新为同一构建。
 - 启动与验收窗口日志无 `ERROR` / `SEVERE` / `Exception`。
 - `/crpg admin check`：7 个上报方、0 条待办；Security：`BLOCK 0 / WARN 3`。
-- 29 个插件完成 `plugin.yml` 依赖审计：缺失硬依赖 **0**；未安装的可选软依赖不阻塞启动。
+- 29 个插件完成 `plugin.yml` / `paper-plugin.yml` 依赖审计：缺失硬依赖 **0**；5 个未安装项均为可选 softdepend（`spark`、`ProtocolLib`、`Multiverse-Core`、`LilyPad-Connect`、`ExcellentEconomy`），有现用替代或单服不适用，不阻塞启动。
 - 清理旧守护别名与自指向联接，守护入口改为稳定别名，避免递归扫描和重启失败。
 - 不再区分测试服/正式服；后续玩法、回归与验收只在正式环境执行。受控回滚点按内部运维流程登记，不在本仓库展开。
 

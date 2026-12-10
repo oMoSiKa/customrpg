@@ -20,7 +20,12 @@
     "supervisorInstances": 1,
     "doneMarkers": 1
   },
-  "dependencies": { "jars": 29, "missingRequired": 0, "optionalMissing": 17 },
+  "dependencies": {
+    "jars": 29,
+    "missingRequired": 0,
+    "optionalMissing": 5,
+    "optionalNames": ["spark", "ProtocolLib", "Multiverse-Core", "LilyPad-Connect", "ExcellentEconomy"]
+  },
   "fpp": { "language": "zh_cn", "helpChinese": true },
   "delivery": {
     "player": "oMoSiKa",
