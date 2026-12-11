@@ -322,8 +322,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 42px;color:var(--muted);f
 
 <footer>
   <div class="wrap">
-<p><b>口径</b>：验收条目中的自动证据来自 2026-12-10 12:57 CST 启动、13:07 CST 完成 10 分钟观察的正式服实例；最新运行快照为 2026-12-11 00:46:54 CST，`Done (21.894s)`，TPS 20.0/20.0/20.0。命令与日志证据见各条目“查看证据”。</p>
-<p><b>功能更新</b>：2026-12-11 新增 Prestige 的 8 项待验，清单为 144 项 / 21 分组（50 可自测 / 94 玩家测试）；历史正式服证据保留原日期。Talents 与 Prestige 已进入源码和验收清单，但未计入最近一次正式服加载快照，待停服部署与实机测试后登记通过。</p>
+<p><b>口径</b>：历史自动证据保留原日期；最新运行快照为 2026-12-11 17:15:59 CST，`Done (22.159s)`，32 个插件、CustomRPG 17/17、17:16 终检 TPS 20.1/20.1/20.1。命令与日志证据见各条目“查看证据”。</p>
+<p><b>功能更新</b>：2026-12-11 新增 Prestige 的 8 项待验，清单为 144 项 / 21 分组（50 可自测 / 94 玩家测试）；历史正式服证据保留原日期。Talents 与 Prestige 已随 17/17 部署加载，但其玩家端交互与视觉项目仍需按清单实机验收。</p>
     <p><b>状态</b>：勾选 = 通过；右侧 <b>!</b> = 有问题。进度存于浏览器 localStorage，清理站点数据或换浏览器会丢失，建议定期“导出 JSON”。</p>
     <p><b>GitHub 同步</b>：只同步脱敏的文档与验收状态，不上传插件 jar、第三方二进制或私有工具源码；网页不保存 GitHub 令牌。</p>
     <p>文档仓库：<a href="https://github.com/oMoSiKa/customrpg">github.com/oMoSiKa/customrpg</a> · 进度基线：<a href="acceptance-progress.json">acceptance-progress.json</a> · 文档：README / PROJECT_MAP / CURRENT_STATE / COMMANDS_AND_PERMISSIONS</p>
@@ -336,12 +336,14 @@ footer{border-top:1px solid var(--line);padding:26px 0 42px;color:var(--muted);f
 const STORAGE_KEY = 'crpg-acceptance-2026-12-10-v3';
 const SNAPSHOT = {
   project: 'CustomRPG',
-deployedAt: '2026-12-11T00:46:54+08:00',
+deployedAt: '2026-12-11T17:15:59+08:00',
   dbSecretRotatedAt: '2026-12-10T12:00:25+08:00',
   snapshotDate: '2026-12-11',
-  stabilityCheckedAt: '2026-12-10T13:07:27+08:00',
+  stabilityCheckedAt: null,
+  stabilityNote: '2026-12-11 17:16 终检完成启动与即时运行态验证；未重复 10 分钟稳定窗。',
   paper: '26.3',
-  plugins: 29,
+  plugins: 32,
+  deployedCustomRpgPlugins: 17,
   tests: { suites: 353, cases: 2781, failed: 0, skipped: 6 },
   catalogUpdatedAt: '2026-12-11',
   plannedCustomRpgPlugins: 17,
@@ -375,19 +377,19 @@ const GROUPS = [
 const ITEMS = [
   /* ================= 构建与部署 ================= */
   {id:'deploy-build', g:'deploy', o:'codex', k:'构建', t:'全仓构建通过', c:'执行 gradlew.bat build，退出码 0；353 个测试套件、2781 个用例、0 失败、0 错误、6 跳过。', e:'2026-12-11 构建与补充验证完成；353 套件 / 2781 用例 / 0 失败 / 0 错误 / 6 跳过；源码规模为 1 Core + 16 增补。', cmd:'gradlew.bat build --rerun-tasks --console=plain'},
-  {id:'deploy-jars', g:'deploy', o:'codex', k:'构建', t:'17 个插件产物齐全', c:'core/build/libs 与 addons/*/build/libs 共 17 个 CustomRPG-*.jar；1 Core + 16 增补，包含 Prestige 与共享工程的 Talents，文件名与模块一一对应。', e:'2026-12-10 历史基线为 15 个 jar：Core / Actions / Craft / Dungeon / Economy / HUD / Lottery / Market / Quest / Redeem / Sanity / Security / Shop / Storage / Trade；正式服 29/29 解析完成，缺失硬依赖 0；5 个可选 softdepend 未强装。'},
-{id:'deploy-hash', g:'deploy', o:'codex', k:'部署', t:'历史线上 15/15 哈希一致（12:57）', c:'2026-12-10 快照构建的 15 个 jar 与正式服 plugins 同名 jar 的 SHA256 全部一致；本地分发包已刷新为同一构建。', e:'15/15 一致；含离线发放修复的 Core 已替换并重启验证；分发包与 SHA256SUMS 已刷新；公开页不记录路径或哈希值。', cmd:'Get-FileHash core/build/libs/*.jar, addons/*/build/libs/*.jar -Algorithm SHA256'},
+  {id:'deploy-jars', g:'deploy', o:'codex', k:'构建', t:'17 个插件产物齐全', c:'core/build/libs 与 addons/*/build/libs 共 17 个 CustomRPG-*.jar；1 Core + 16 增补，包含 Prestige、Talents 与 Shop，文件名与模块一一对应。', e:'2026-12-11 核验：17 个源码模块产物齐全；正式服 17 个同名 jar 与本地最新构建 SHA256 全部一致；32 个插件解析完成，缺失硬依赖 0。'},
+  {id:'deploy-hash', g:'deploy', o:'codex', k:'部署', t:'线上 17/17 哈希一致（17:15）', c:'当前源码构建的 17 个 jar 与正式服 plugins 同名 jar 的 SHA256 全部一致；本轮未替换生产 jar。', e:'17/17 一致；Core / Actions / Sanity / HUD / Craft / Talents / Prestige / Economy / Redeem / Storage / Trade / Market / Shop / Lottery / Dungeon / Quest / Security 全部核对；公开页不记录路径或哈希值。', cmd:'Get-FileHash core/build/libs/*.jar, addons/*/build/libs/*.jar -Algorithm SHA256'},
   {id:'deploy-config-gate', g:'deploy', o:'codex', k:'配置', t:'配置批准门禁', c:'config.yml 缺失 configuration-status 或不是 APPROVED 时模块不启用并明确报错；人工改成 APPROVED 后对应模块才启动。', e:'随包模板为 DRAFT；CoreConfigurationParser 明确拒绝草案配置。', cmd:'Select-String -Path plugins/CustomRPG-Core/config.yml -Pattern configuration-status'},
 {id:'deploy-db-secret', g:'deploy', o:'codex', k:'安全', t:'生产凭据已完成轮换', c:'数据库旧口令失效；远程运维入口旧凭据失效并已用新凭据复连；新值仅管理员可读，不进入文档或仓库。', e:'12:00 数据库轮换完成；12:29 运维入口轮换并复连验证；最终启动后数据库连接池与表结构校验通过，日志无认证错误。'},
-  {id:'deploy-plugins', g:'deploy', o:'codex', k:'日志', t:'历史正式服 29 个插件全部加载', c:'2026-12-10 快照重启后 /plugins 显示 29 个；15 个 CustomRPG 全部加载；无 disabled、无重复实例。', e:'Server Plugins (29): 2 Paper + 27 Bukkit；含 RpgLungeCollision、FakePlayerPlugin、mcdev-probe-paper。', cmd:'plugins'},
-  {id:'deploy-start', g:'deploy', o:'codex', k:'日志', t:'启动完成且单实例', c:'latest.log 出现 Done (...)，启动时间 < 60 秒；游戏端口只有一个 Paper 实例监听。', e:'00:46:54 Done (21.894s)；受控回滚点在停服前建立，守护任务 CustomRPG-Supervisor 自动拉起；游戏端口单实例监听。'},
+  {id:'deploy-plugins', g:'deploy', o:'codex', k:'日志', t:'正式服 32 个插件全部加载', c:'2026-12-11 17:15 重启后 /plugins 显示 32 个；17 个 CustomRPG 全部加载；2 个 QA 测试插件已移出；无重复实例。', e:'Server Plugins (32): 2 Paper + 30 Bukkit；17 个 CustomRPG + 13 个第三方/运维插件；Shop 已恢复启用并读取 3 个商店。', cmd:'plugins'},
+  {id:'deploy-start', g:'deploy', o:'codex', k:'日志', t:'启动完成且单实例', c:'latest.log 出现 Done (...)，启动时间 < 60 秒；游戏端口只有一个 Paper 实例监听。', e:'17:15:59 Done (22.159s)；守护任务自动拉起；单 Java 实例、单 supervisor；游戏端口单实例监听。'},
   {id:'deploy-admin', g:'deploy', o:'codex', k:'命令', t:'/crpg admin check 0 条', c:'7 个上报方全部为 0 条待处理，最高级别 INFO。', e:'craft / dungeon / lottery / market / redeem / shop / trade 均 0 条。', cmd:'crpg admin check'},
-  {id:'deploy-security', g:'deploy', o:'codex', k:'命令', t:'Security BLOCK 0 / WARN 3', c:'/crpgsecurity status 扫描 28 个插件，BLOCK 0、WARN 3，隔离名单为空。', e:'12:56:55 扫描：28 个插件，BLOCK 0 / WARN 3；WARN 为 FakePlayerPlugin、mcdev-probe-paper、ViaVersion 的 writes-inventory。', cmd:'crpgsecurity status'},
-  {id:'deploy-tps', g:'deploy', o:'codex', k:'稳定性', t:'TPS 稳定', c:'TPS 1m/5m/15m 均 ≥ 19.5；启动后无持续掉刻。', e:'20.0 / 20.0 / 20.0。', cmd:'tps'},
-  {id:'deploy-log', g:'deploy', o:'codex', k:'日志', t:'启动日志无异常', c:'从本次 Starting 到当前，latest.log 无 ERROR / Exception / SEVERE / 区域查询失败。', e:'12:57 起扫描无命中；Quest 软依赖复核三项 true；数据库连接池与表结构校验通过。'},
-  {id:'deploy-backup', g:'deploy', o:'codex', k:'运维', t:'替换前备份可回滚', c:'本轮重启前保留 supervisor 原文件与轮换中间文件；数据库连接验证失败时可回滚到旧口令。', e:'受控运维档案已登记；公开文档不暴露生产路径、备份清单或口令内容。'},
+  {id:'deploy-security', g:'deploy', o:'codex', k:'命令', t:'Security BLOCK 0 / WARN 3', c:'/crpgsecurity status 扫描 31 个插件（不含 Security 自身），BLOCK 0、WARN 3，隔离名单为空。', e:'2026-12-11 17:15:53 扫描：31 个插件，BLOCK 0 / WARN 3；WARN 为 FakePlayerPlugin、mcdev-probe-paper、ViaVersion 的 writes-inventory。', cmd:'crpgsecurity status'},
+  {id:'deploy-tps', g:'deploy', o:'codex', k:'稳定性', t:'TPS 稳定', c:'TPS 1m/5m/15m 均 ≥ 19.5；启动后无持续掉刻。', e:'17:16 终检：20.1 / 20.1 / 20.1。', cmd:'tps'},
+  {id:'deploy-log', g:'deploy', o:'codex', k:'日志', t:'启动日志无 ERROR', c:'从本次 Starting 到当前，latest.log 无 ERROR / Exception / SEVERE；Shop 黑市配置校验通过。', e:'17:15 重启后扫描无命中；Shop 日志：三合一商店已启动，商店 3 个；Talents / Prestige 正常加载。'},
+  {id:'deploy-backup', g:'deploy', o:'codex', k:'运维', t:'清理与修正前备份可回滚', c:'本轮未替换生产 jar；移出 QA 测试插件与修正 Shop 黑市配置前均建立备份，并核对备份哈希/文件数。', e:'QA jar 与配置已移出并归档；Shop 配置修正前原文已备份；公开文档不暴露生产路径、备份清单或口令内容。'},
   {id:'deploy-repo', g:'deploy', o:'codex', k:'CI/Git', t:'GitHub 公开文档仓库', c:'GitHub 仅包含脱敏文档、验收页与进度 JSON；不含源码、插件 jar、第三方二进制、数据库转储或凭据；docs-check 动态核对页面与 JSON 的分组、条目、测试快照和仓库边界；旧源码仓库已归档为只读。', e:'文档专用仓库 oMoSiKa/customrpg（public）Actions 已通过；旧源码仓库 minecraft-customrpg 已归档；两仓库 Release 资产 0、Actions 制品 0。', cmd:'git ls-remote origin refs/heads/main'},
-  {id:'deploy-docs', g:'deploy', o:'codex', k:'文档', t:'文档口径同步', c:'README / CHANGELOG / CURRENT_STATE / PROJECT_MAP / COMMANDS_AND_PERMISSIONS / 本验收页均包含本轮功能与 2781 用例口径；GitHub 仅同步脱敏文档与验收状态。', e:'144 项验收基线（50 可自测 / 94 玩家测）；10 分钟稳定性证据已并入 README 与当前状态；未上传插件二进制、第三方二进制、源码或私有工具。'},
+  {id:'deploy-docs', g:'deploy', o:'codex', k:'文档', t:'文档口径同步', c:'README / CHANGELOG / CURRENT_STATE / PROJECT_MAP / COMMANDS_AND_PERMISSIONS / 本验收页均包含 17/17 部署、32 插件与 2781 用例口径；GitHub 仅同步脱敏文档与验收状态。', e:'144 项验收基线（50 可自测 / 94 玩家测）；QA 清理与 Shop 黑市修正已记录；未上传插件二进制、第三方二进制、源码或私有工具。'},
   {id:'deploy-wg', g:'deploy', o:'codex', k:'日志', t:'WorldGuard 登录告警已修复', c:'玩家登录时不再出现 RegionManager#getApplicableRegions 的 NoSuchMethodException；启动 hook 显示 WorldGuard 已接入。', e:'09:37:49 玩家重登无告警；启动日志：WorldGuard：已接入（区域列表 + pvp 标记）。'},
 
   /* ================= Core 底座 ================= */
@@ -539,8 +541,8 @@ const ITEMS = [
   {id:'prestige-admin', g:'prestige', o:'codex', k:'命令', t:'管理员重载、授予与撤销', c:'reload 校验完整配置，非法配置保留旧表；grant/revoke 仅允许有管理权限的发送者操作在线玩家，撤销立即清理相关佩戴并刷新属性与阶级。', cmd:'crpg admin prestige reload', n:true},
 
   /* ================= Security ================= */
-  {id:'security-status', g:'security', o:'codex', k:'命令', t:'安全状态', c:'/crpgsecurity status 可用，显示启动审查与运行时快照。', e:'扫描时间 2026-12-10T04:56:55Z；已扫描 28 个插件。', cmd:'crpgsecurity status'},
-  {id:'security-scan', g:'security', o:'codex', k:'日志', t:'启动期扫描', c:'扫描全部第三方插件；每个插件有审查结果；不因单个插件异常中断。', e:'已扫描 28 个插件；BLOCK 0。'},
+  {id:'security-status', g:'security', o:'codex', k:'命令', t:'安全状态', c:'/crpgsecurity status 可用，显示启动审查与运行时快照。', e:'扫描时间 2026-12-11T09:15:53Z；已扫描 31 个插件（不含 Security 自身）。', cmd:'crpgsecurity status'},
+  {id:'security-scan', g:'security', o:'codex', k:'日志', t:'启动期扫描', c:'扫描全部第三方插件；每个插件有审查结果；不因单个插件异常中断。', e:'已扫描 31 个插件；BLOCK 0 / WARN 3；隔离名单为空。'},
   {id:'security-warns', g:'security', o:'codex', k:'日志', t:'WARN 明细', c:'3 条 WARN 均为 writes-inventory；隔离名单为空；无需放行来源。', e:'FakePlayerPlugin / mcdev-probe-paper / ViaVersion。'},
   {id:'security-audit', g:'security', o:'codex', k:'运维', t:'审计页与快照', c:'审计页仅本机可访问，管理端口见内部运维记录；audit.jsonl 正常轮转；运行时快照可开。', e:'审计文件 4.6 KB；运行时快照：关，周期 60s。'},
 
@@ -548,16 +550,16 @@ const ITEMS = [
   {id:'fpp-help', g:'compat', o:'player', k:'视觉', t:'FPP 中文帮助', c:'/fpp help 的命令描述、参数说明与示例均为中文，无英文残留。', cmd:'/fpp help', n:true},
   {id:'fpp-gui', g:'compat', o:'player', k:'视觉', t:'FPP 中文 GUI', c:'主菜单、租赁、假人列表、全局设置、假人设置、健康检查、状态文案均为中文；CJK 换行正常。', n:true},
   {id:'fpp-language', g:'compat', o:'codex', k:'文件', t:'FPP 语言文件', c:'language/en.yml 为中文内容，配置 language: en 指向该文件；/fpp help 实测为中文。', e:'38,417 bytes；language/en.yml 为简体中文；/fpp help 返回中文帮助与中文参数说明。'},
-  {id:'lunge', g:'compat', o:'codex', k:'日志', t:'RpgLungeCollision', c:'插件已加载，依赖 MythicMobs 5.14.0；rpgcorebeginlunge 等冲锋机制可用。', e:'Server Plugins (29) 含 RpgLungeCollision；无加载异常。', n:true},
+  {id:'lunge', g:'compat', o:'codex', k:'日志', t:'RpgLungeCollision', c:'插件已加载，依赖 MythicMobs 5.14.0；rpgcorebeginlunge 等冲锋机制可用。', e:'Server Plugins (32) 含 RpgLungeCollision；无加载异常。', n:true},
   {id:'craftengine-mythic', g:'compat', o:'codex', k:'日志', t:'CraftEngine / MythicMobs', c:'CraftEngine 兼容 hook 全部成功；MythicMobs 载入 5 个对话定义；无 Failed to hook。', e:'CraftEngine 8 个 hook 成功；MythicMobs Loaded 5 dialog definition(s)。'},
   {id:'papi-perms-vault-packets', g:'compat', o:'player', k:'交互', t:'PAPI / 权限 / Vault / PacketEvents', c:'PAPI crpg 变量可解析；LuckPerms 权限与 VIP 仓库槽生效；Vault 经济桥可读；PacketEvents 固定 2.14.0。', e:'PAPI 2.12.3 / LuckPerms 5.5.93 / Vault 1.7.3-b131 / PacketEvents 2.14.0 已加载。'},
 
   /* ================= 运维与回归 ================= */
-{id:'ops-restart', g:'ops', o:'codex', k:'运维', t:'优雅重启', c:'广播后 stop；受控回滚点建立；守护进程拉起；Done 出现；玩家可重连。', e:'12:56:41 停服/替换 → 12:57:02 Done (19.943s)；29 插件、TPS 20.0、0 审计上报。'},
-{id:'ops-rollback', g:'ops', o:'codex', k:'运维', t:'备份与回滚点', c:'重启前已建立受控回滚点，jar 与配置替换前后可核对；回滚步骤有文档，公开文档不暴露生产路径。', e:'12:56 换包前已备份 15 个 CustomRPG jar；PROJECT_MAP 只保留脱敏规则。'},
-  {id:'ops-data', g:'ops', o:'player', k:'交互', t:'玩家数据与对账', c:'重启后背包、仓库、余额、任务进度、假人数据不丢；结算重启对账补跑；无重复扣款。', e:'FPP 恢复 21 个背包与 21 条 XP；Core 结算重启对账已补跑。'},
-  {id:'ops-stability', g:'ops', o:'codex', k:'稳定性', t:'持续稳定性', c:'重启后 10 分钟 TPS ≥ 19.5；latest.log 无 ERROR/Exception；无自动重复拉起；30 分钟为建议观察窗。', e:'12:56:41 启动进程；13:07:27 完成 10 分 26 秒观察：TPS 20.0/20.0/20.0；Java 1 个、守护进程 1 个、Done 标记 1 个；启动日志 0 ERROR/SEVERE/Exception。'},
-  {id:'ops-tree-page', g:'ops', o:'codex', k:'文档', t:'树、README 与验收页', c:'PROJECT_MAP 是可验收的功能/模块树；README 有 144 项验收入口；本页可筛选、勾选、保存、导出，并生成脱敏 GitHub 摘要。', e:'PROJECT_MAP 快照 2026-12-10；README 已加入 acceptance.html；本页 localStorage 保存。', n:true}
+  {id:'ops-restart', g:'ops', o:'codex', k:'运维', t:'优雅重启', c:'广播后 stop；受控回滚点建立；守护进程拉起；Done 出现；玩家可重连。', e:'2026-12-11 17:15:37 停服/清理 → 17:15:59 Done (22.159s)；32 插件、17/17 CustomRPG、17:16 终检 TPS 20.1、0 审计上报。'},
+  {id:'ops-rollback', g:'ops', o:'codex', k:'运维', t:'备份与回滚点', c:'重启前保留 QA 测试插件与 Shop 配置备份；生产 jar 本轮未替换；回滚步骤有文档，公开文档不暴露生产路径。', e:'QA jar 与配置移出前已备份并校验；Shop 黑市配置修正前已备份原文；PROJECT_MAP 只保留脱敏规则。'},
+  {id:'ops-data', g:'ops', o:'player', k:'交互', t:'玩家数据与对账', c:'重启后背包、仓库、余额、任务进度、假人数据不丢；结算重启对账补跑；无重复扣款。', e:'本次启动日志：FPP 恢复 25 个背包与 25 条 XP；Core 结算重启对账已补跑。'},
+  {id:'ops-stability', g:'ops', o:'codex', k:'稳定性', t:'持续稳定性', c:'重启后 10 分钟 TPS ≥ 19.5；latest.log 无 ERROR/Exception；无自动重复拉起；30 分钟为建议观察窗。', e:'历史基线（2026-12-10）：12:56:41 启动，13:07:27 完成 10 分 26 秒观察，TPS 20.0/20.0/20.0；Java 1 个、守护进程 1 个、Done 标记 1 个。2026-12-11 17:15 本轮仅做即时验证，未重复稳定窗，本条保持待验。'},
+  {id:'ops-tree-page', g:'ops', o:'codex', k:'文档', t:'树、README 与验收页', c:'PROJECT_MAP 是可验收的功能/模块树；README 有 144 项验收入口与 Wiki 入口；本页可筛选、勾选、保存、导出，并生成脱敏 GitHub 摘要。', e:'PROJECT_MAP 快照 2026-12-11；README 已加入 Wiki 与 acceptance.html；本页 localStorage 保存。', n:true}
 ];
 
 const $ = (s, r=document) => r.querySelector(s);

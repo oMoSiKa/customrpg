@@ -2,29 +2,33 @@
   "schemaVersion": 1,
   "project": "CustomRPG",
   "snapshotDate": "2026-12-11",
-  "deployedAt": "2026-12-11T00:46:54+08:00",
+  "deployedAt": "2026-12-11T17:15:59+08:00",
   "dbSecretRotatedAt": "2026-12-10T12:00:25+08:00",
-  "generatedAt": "2026-12-11T00:46:54+08:00",
+  "generatedAt": "2026-12-11T17:16:38+08:00",
   "paper": "26.3",
-  "plugins": 29,
+  "plugins": 32,
+  "deployedCustomRpgPlugins": 17,
+  "qaPluginsRemoved": 2,
   "tests": {"suites": 353, "cases": 2781, "failed": 0, "skipped": 6},
   "runtime": {
-    "done": "21.894s",
+    "done": "22.159s",
     "tps": [
-      20.0,
-      20.0,
-      20.0
+      20.1,
+      20.1,
+      20.1
     ],
+    "tpsCheckedAt": "2026-12-11T17:16:38+08:00",
     "errors": 0,
-    "stabilityWindowMinutes": 10,
-    "stabilityObservedSeconds": 626,
-    "stabilityCheckedAt": "2026-12-10T13:07:27+08:00",
+    "stabilityWindowMinutes": 0,
+    "stabilityObservedSeconds": 0,
+    "stabilityCheckedAt": null,
+    "stabilityNote": "2026-12-11 17:16 终检完成启动与即时运行态验证；未重复 10 分钟稳定窗。",
     "javaInstances": 1,
     "supervisorInstances": 1,
     "doneMarkers": 1
   },
   "dependencies": {
-    "jars": 29,
+    "jars": 32,
     "missingRequired": 0,
     "optionalMissing": 5,
     "optionalNames": [
@@ -43,6 +47,11 @@
     "claimed": false
   },
   "privacy": "docs-only; no source, plugin jars, third-party binaries, database dumps, or credentials",
+  "productionNotes": {
+    "qaPluginsRemoved": ["CRPG-Prestige-QA", "CRPG-Talents-QA"],
+    "shopConfigFix": "plugins/CustomRPG-Shop/shops/npc_blackmarket.yml: type SYSTEM -> NPC",
+    "shopCount": 3
+  },
   "summary": {
     "total": 144,
     "pass": 0,

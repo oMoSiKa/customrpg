@@ -1,24 +1,25 @@
 # CustomRPG 当前状态快照
 
-> 快照时间：**2026-12-11 CST**
+> 快照时间：**2026-12-11 17:16 CST**（启动 17:15:59，终检 17:16:38）
 > 环境：**正式环境**（Paper 26.3 / Java 25）
 > 说明：本文只记录已验证的当前事实，不记录内部部署坐标、维护流程或敏感信息。
 > 模块树与验收入口见 [PROJECT_MAP.md](PROJECT_MAP.md) 和 [acceptance.html](acceptance.html)。
 
 ## 1. 当前结论
 
-- 源码包含 **1 个 Core + 16 个增补 = 17 个 CustomRPG 模块**；正式服当前快照实际加载 **1 个 Core + 14 个增补 = 15 个 CustomRPG 插件**，共 **29 个插件**。Talents 与 Prestige 已进入源码与验收清单，部署状态以启动日志为准。
+- 源码包含 **1 个 Core + 16 个增补 = 17 个 CustomRPG 模块**；正式服 **17/17 已部署并加载**，共 **32 个插件（2 Paper + 30 Bukkit）**。
+- **正式服没有未部署的生产模块。** 此前 `CustomRPG-Shop` 看似“在列表里但不可用”，原因是 `npc_blackmarket.yml` 把 NPC 黑市写成了 `SYSTEM`，与钱包/收购字段冲突后被插件按 DP12 停用；本轮已改为 `NPC`，Shop 已恢复启用并读取 3 个商店。
 - 测试基线为 **353 个测试套件、2781 个用例、0 失败、0 错误、6 跳过**。
-- 最新启动于 **2026-12-11 00:46:54** 完成，`Done (21.894s)`；重启后 TPS 为 **20.0/20.0/20.0**。
-- `/crpg admin check` 为 **7 个上报方、0 条**；Security 为 **BLOCK 0 / WARN 3**；启动日志无 **ERROR / SEVERE / Exception**。
-- 29 个插件完成依赖审计：缺失硬依赖 **0**；5 个可选软依赖（`spark`、`ProtocolLib`、`Multiverse-Core`、`LilyPad-Connect`、`ExcellentEconomy`）均有现用替代或单服不适用，未强装且不阻塞启动。
+- 最新启动于 **2026-12-11 17:15:59** 完成，`Done (22.159s)`；17:16 终检 TPS 为 **20.1/20.1/20.1**。本轮未重复 10 分钟稳定窗。
+- `/crpg admin check` 为 **7 个上报方、0 条**；启动日志无 **ERROR / SEVERE / Exception**；Security 最近一次扫描维持 **BLOCK 0 / WARN 3**。
+- 32 个插件完成依赖审计：缺失硬依赖 **0**；5 个可选软依赖（`spark`、`ProtocolLib`、`Multiverse-Core`、`LilyPad-Connect`、`ExcellentEconomy`）均有现用替代或单服不适用，未强装且不阻塞启动。
 - 生产数据库口令与远程运维入口凭据均已完成轮换；旧值已验证失效，连接池已用新口令成功初始化。
 - 验收基线为 **144 项、21 个分组**；其中**我可测试 50 项，需玩家测试 94 项**。
 - 不再区分测试服与正式服，全部验证只在正式环境进行。
-- 副职业增量已部署：RPG 菜单统一进入“副职业”，再选择炼药/锻造；每位玩家每个配方成功交付 10 次后解锁一键完成，完整扣料、合格产出，熟练记录持久保存。本次仅更新 Core/Craft 两个插件并核对 SHA256。
+- 本轮未替换 17 个生产 jar；17/17 与当前源码构建 SHA256 全部一致。已移出 2 个 QA 专用测试插件（Prestige QA、Talents QA），其 jar 与配置均已备份归档。
+- 副职业增量已部署：RPG 菜单统一进入“副职业”，再选择炼药/锻造；每位玩家每个配方成功交付 10 次后解锁一键完成，完整扣料、合格产出，熟练记录持久保存。
 - 真实客户端 GUI 验证已完成手动制作 10 次、9/10 锁定和第 10 次解锁；回春丹一键制作实测完整消耗两种材料各 2 个、产出合格回春丹 1 个。
 - 少料拒绝、其他配方与另一玩家的熟练进度隔离均通过；独立验证账号已清空测试物品、撤销临时权限并退出。
-- 验收附带发现：Quest 成就页同步出现一条 PacketEvents 反射 `IllegalAccessException` 警告；本次未修改 Quest，副职业验收全部通过。Core/Craft 无错误，最终日志 `ERROR / SEVERE` 为 0。
 
 ## 2. 版本与环境
 
@@ -27,8 +28,8 @@
 | 服务端 | Paper 26.3 |
 | Java | Java 25 |
 | 源码模块 | **17 个**：1 个 Core + 16 个增补（含 Talents、Prestige） |
-| CustomRPG 正式服插件 | **15 个**：1 个 Core + 14 个增补；Talents、Prestige 未计入本次加载快照 |
-| 正式服插件总数 | **29 个**：15 个 CustomRPG + 14 个第三方/运维插件 |
+| CustomRPG 正式服插件 | **17 个**：1 个 Core + 16 个增补；17/17 已部署并加载 |
+| 正式服插件总数 | **32 个**：2 个 Paper 插件 + 30 个 Bukkit 插件（17 个 CustomRPG + 13 个第三方/运维插件） |
 | 验证环境 | **正式环境**；不再区分测试服与正式服 |
 | 生产数据 | 使用受控生产数据库；连接信息与凭据不进入本仓库 |
 | 验收入口 | [docs/acceptance.html](acceptance.html) |
@@ -52,21 +53,47 @@
 
 | 检查项 | 结果 |
 |---|---|
-| 最新启动完成 | **2026-12-11 00:46:54，`Done (21.894s)`** |
-| 插件加载 | **29 个** |
-| CustomRPG | **15/15 已加载** |
-| TPS | **20.0 / 20.0 / 20.0** |
-| 本次更新范围 | **仅 Core/Craft 两个插件**；已有 jar、配置与数据库已备份 |
+| 最新启动完成 | **2026-12-11 17:15:59，`Done (22.159s)`** |
+| 插件加载 | **32 个**：2 Paper + 30 Bukkit |
+| CustomRPG | **17/17 已部署并加载** |
+| TPS | **20.1 / 20.1 / 20.1**（17:16 终检） |
+| 稳定性观察 | 本轮未重复 10 分钟稳定窗；仅完成启动与即时运行态验证 |
+| 本次更新范围 | **未替换生产 jar**；移出 2 个 QA 测试插件；修正 Shop 黑市类型并恢复启用；17/17 SHA256 一致 |
 | `/crpg admin check` | **7 个上报方：craft / dungeon / lottery / market / redeem / shop / trade；0 条待办** |
-| Security | **BLOCK 0 / WARN 3** |
+| Security | **BLOCK 0 / WARN 3**（最近一次扫描） |
 | 启动日志 | **无 ERROR / SEVERE / Exception** |
+
+### 正式服部署清单
+
+| 模块 | 生产 jar | 启动状态 | 备注 |
+|---|---|---|---|
+| Core | `CustomRPG-Core.jar` | 已加载 | 权威底座 |
+| Actions | `CustomRPG-Actions.jar` | 已加载 | 动作与连招 |
+| Sanity | `CustomRPG-Sanity.jar` | 已加载 | 理智与检定 |
+| HUD | `CustomRPG-HUD.jar` | 已加载 | 角色面板与状态 |
+| Craft | `CustomRPG-Craft.jar` | 已加载 | 制作、站台与委托 |
+| Talents | `CustomRPG-Talents.jar` | 已加载 | 五类武器天赋树 |
+| Prestige | `CustomRPG-Prestige.jar` | 已加载 | 头衔、成就与十阶 |
+| Economy | `CustomRPG-Economy.jar` | 已加载 | 金币、点券与流水 |
+| Redeem | `CustomRPG-Redeem.jar` | 已加载 | 兑换码与批次 |
+| Storage | `CustomRPG-Storage.jar` | 已加载 | 主仓、快捷槽与待领取箱 |
+| Trade | `CustomRPG-Trade.jar` | 已加载 | 面对面交易与收据 |
+| Market | `CustomRPG-Market.jar` | 已加载 | 交易行、拍卖与收购 |
+| Shop | `CustomRPG-Shop.jar` | 已加载 | 3 个商店；黑市类型修正为 NPC |
+| Lottery | `CustomRPG-Lottery.jar` | 已加载 | 奖池、权重与保底 |
+| Dungeon | `CustomRPG-Dungeon.jar` | 已加载 | 组队、计时与战报 |
+| Quest | `CustomRPG-Quest.jar` | 已加载 | 任务、NPC 对话与成就页 |
+| Security | `CustomRPG-Security.jar` | 已加载 | 启动审查与运行期快照 |
+
+`CRPG-Prestige-QA`、`CRPG-Talents-QA` 不属于生产模块，已移出正式服 `plugins/`，不再计入 32 个插件。
 
 近期交付确认：
 
 - **FPP 中文语言包已加载**；`/fpp help` 实测返回中文帮助。
-- **29 个插件无缺失硬依赖**；依赖审计以实际 `plugin.yml` / `paper-plugin.yml` 为准。5 个可选 softdepend 不参与启动必需链。
+- **32 个插件无缺失硬依赖**；依赖审计以实际 `plugin.yml` / `paper-plugin.yml` 为准。5 个可选 softdepend 不参与启动必需链。
+- **Shop 黑市验收**：`npc_blackmarket.yml` 的 `type` 已从 `SYSTEM` 修正为 `NPC`；`/crpg admin shop reload` 返回“商店配置已重读：3 个”，启动日志确认“三合一商店已启动：商店 3 个”。
 - **圣盾壁垒战锤已投递到 oMoSiKa 的核心待领取箱**：离线发放，记录 #214，`claimed=0`，玩家上线后领取。
-- **10 分钟稳定窗已通过运行态复核**：单 Java 实例、单守护进程、无重复拉起，TPS 与启动日志保持正常。
+- **2026-12-10 历史基线**：曾完成 10 分 26 秒稳定窗；2026-12-11 17:15 本轮只做启动后即时验证，未重复该稳定窗。
 
 以上是运行与发放确认；相关玩法仍需按验收条目完成真人操作。特别是战锤技能手感、目标选择与视觉反馈，不能仅凭“已投递”视为验收通过。
 
@@ -92,10 +119,10 @@
 | 仓储与流通 | Storage、Trade、Market | 36 格主仓 + 9 个背包槽、垃圾箱、待领取箱、背包直存、面对面交易、收据/税费、交易行、拍卖与收购。 |
 | 内容与消费 | Shop、Lottery、Dungeon、Quest | 商店总览与分档购买、抽奖/保底、副本组队/计时/战报、任务分类/NPC 对话/L 键成就页。 |
 | 信息与导航 | HUD、Core | 完整/精简 HUD、资源阈值、状态显示、钱包通道、54 格 RPG 冒险总菜单与菜单时钟。 |
-| 成长与构筑 | Talents、Prestige、Core | 五类武器天赋树、共享点数、路线互斥与洗点；1 主 + 2 副头衔、9 个零散成就槽与十阶成就。已进入源码与验收，正式服部署以加载日志为准。 |
+| 成长与构筑 | Talents、Prestige、Core | 五类武器天赋树、共享点数、路线互斥与洗点；1 主 + 2 副头衔、9 个零散成就槽与十阶成就。已在正式服 17/17 部署中启用。 |
 | 安全与兼容 | Security、第三方对接 | 启动期插件审查、运行期背包快照、CraftEngine / MythicMobs / WorldGuard / PlaceholderAPI / Vault / LuckPerms / PacketEvents 兼容层。 |
 
-上表记录源码能力；正式服实际加载范围以启动日志为准。“已交付”只表示可供验收，不代表玩家端体验、双人流程和视觉表现全部通过。
+上表记录源码能力；正式服 17/17 已加载。“已交付”只表示可供验收，不代表玩家端体验、双人流程和视觉表现全部通过。
 
 ## 7. 验收基线
 
@@ -119,6 +146,7 @@ Prestige 头衔与成就、Security 安全、FPP 与第三方、运维与回归�
 - **不提交**源码、插件 jar/zip、第三方二进制、数据库转储或任何凭据。
 - **不记录**内网地址、主机标识、服务器绝对路径、备份目录、管理入口与端口、远程维护/控制台/数据库口令，以及任何密钥文件名或路径。
 - 需要保留的部署坐标、回滚点、日志证据和轮换记录，只进入受控运维档案。
+- QA 专用测试插件（如 `CRPG-*-QA`）只用于验收，不进入正式服 `plugins/`；移出时先备份 jar 与配置。
 - GitHub 只同步脱敏文档与验收状态，不发布运行制品。
 - 所有验证只在正式环境进行；不再维护测试服/正式服双环境口径。
 - 本文不保留历史部署流水账、备份清单或内部目录结构。
