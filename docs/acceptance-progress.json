@@ -1,16 +1,20 @@
 {
   "schemaVersion": 1,
   "project": "CustomRPG",
-  "snapshotDate": "2026-12-10",
-  "deployedAt": "2026-12-10T12:57:02+08:00",
+  "snapshotDate": "2026-12-11",
+  "deployedAt": "2026-12-11T00:46:54+08:00",
   "dbSecretRotatedAt": "2026-12-10T12:00:25+08:00",
-  "generatedAt": "2026-12-10T13:07:27+08:00",
+  "generatedAt": "2026-12-11T00:46:54+08:00",
   "paper": "26.3",
   "plugins": 29,
-  "tests": { "suites": 347, "cases": 2745, "failed": 0, "skipped": 6 },
+  "tests": {"suites": 353, "cases": 2781, "failed": 0, "skipped": 6},
   "runtime": {
-    "done": "19.943s",
-    "tps": [20.0, 20.0, 20.0],
+    "done": "21.894s",
+    "tps": [
+      20.0,
+      20.0,
+      20.0
+    ],
     "errors": 0,
     "stabilityWindowMinutes": 10,
     "stabilityObservedSeconds": 626,
@@ -23,9 +27,15 @@
     "jars": 29,
     "missingRequired": 0,
     "optionalMissing": 5,
-    "optionalNames": ["spark", "ProtocolLib", "Multiverse-Core", "LilyPad-Connect", "ExcellentEconomy"]
+    "optionalNames": [
+      "spark",
+      "ProtocolLib",
+      "Multiverse-Core",
+      "LilyPad-Connect",
+      "ExcellentEconomy"
+    ]
   },
-  "fpp": { "language": "zh_cn", "helpChinese": true },
+  "fpp": {"language": "zh_cn", "helpChinese": true},
   "delivery": {
     "player": "oMoSiKa",
     "template": "bastion_warhammer_t2",
@@ -34,34 +44,37 @@
   },
   "privacy": "docs-only; no source, plugin jars, third-party binaries, database dumps, or credentials",
   "summary": {
-    "total": 136,
+    "total": 144,
     "pass": 0,
     "fail": 0,
-    "todo": 136,
-    "codex": 46,
-    "player": 90
+    "todo": 144,
+    "codex": 50,
+    "player": 94
   },
   "groups": [
-    { "id": "deploy", "name": "构建与部署", "total": 15, "pass": 0, "fail": 0, "todo": 15 },
-    { "id": "core", "name": "Core 底座", "total": 15, "pass": 0, "fail": 0, "todo": 15 },
-    { "id": "hub", "name": "RPG 总菜单", "total": 6, "pass": 0, "fail": 0, "todo": 6 },
-    { "id": "gear", "name": "武器技能与宝石", "total": 12, "pass": 0, "fail": 0, "todo": 12 },
-    { "id": "actions", "name": "Actions 动作", "total": 3, "pass": 0, "fail": 0, "todo": 3 },
-    { "id": "sanity", "name": "Sanity 理智", "total": 4, "pass": 0, "fail": 0, "todo": 4 },
-    { "id": "hud", "name": "HUD 显示", "total": 6, "pass": 0, "fail": 0, "todo": 6 },
-    { "id": "craft", "name": "Craft 制作", "total": 12, "pass": 0, "fail": 0, "todo": 12 },
-    { "id": "economy", "name": "Economy 经济", "total": 4, "pass": 0, "fail": 0, "todo": 4 },
-    { "id": "storage", "name": "Storage 仓库", "total": 7, "pass": 0, "fail": 0, "todo": 7 },
-    { "id": "trade", "name": "Trade 交易", "total": 6, "pass": 0, "fail": 0, "todo": 6 },
-    { "id": "market", "name": "Market 交易行", "total": 7, "pass": 0, "fail": 0, "todo": 7 },
-    { "id": "shop", "name": "Shop 商店", "total": 5, "pass": 0, "fail": 0, "todo": 5 },
-    { "id": "lottery", "name": "Lottery 抽奖", "total": 3, "pass": 0, "fail": 0, "todo": 3 },
-    { "id": "redeem", "name": "Redeem 兑换", "total": 3, "pass": 0, "fail": 0, "todo": 3 },
-    { "id": "dungeon", "name": "Dungeon 副本", "total": 4, "pass": 0, "fail": 0, "todo": 4 },
-    { "id": "quest", "name": "Quest 任务", "total": 9, "pass": 0, "fail": 0, "todo": 9 },
-    { "id": "security", "name": "Security 安全", "total": 4, "pass": 0, "fail": 0, "todo": 4 },
-    { "id": "compat", "name": "FPP 与第三方", "total": 6, "pass": 0, "fail": 0, "todo": 6 },
-    { "id": "ops", "name": "运维与回归", "total": 5, "pass": 0, "fail": 0, "todo": 5 }
+    {"id": "deploy", "name": "构建与部署", "total": 15, "pass": 0, "fail": 0, "todo": 15},
+    {"id": "core", "name": "Core 底座", "total": 15, "pass": 0, "fail": 0, "todo": 15},
+    {"id": "hub", "name": "RPG 总菜单", "total": 6, "pass": 0, "fail": 0, "todo": 6},
+    {"id": "gear", "name": "武器技能与宝石", "total": 12, "pass": 0, "fail": 0, "todo": 12},
+    {"id": "actions", "name": "Actions 动作", "total": 3, "pass": 0, "fail": 0, "todo": 3},
+    {"id": "sanity", "name": "Sanity 理智", "total": 4, "pass": 0, "fail": 0, "todo": 4},
+    {"id": "hud", "name": "HUD 显示", "total": 6, "pass": 0, "fail": 0, "todo": 6},
+    {"id": "craft", "name": "Craft 制作", "total": 12, "pass": 0, "fail": 0, "todo": 12},
+    {"id": "economy", "name": "Economy 经济", "total": 4, "pass": 0, "fail": 0, "todo": 4},
+    {"id": "storage", "name": "Storage 仓库", "total": 7, "pass": 0, "fail": 0, "todo": 7},
+    {"id": "trade", "name": "Trade 交易", "total": 6, "pass": 0, "fail": 0, "todo": 6},
+    {"id": "market", "name": "Market 交易行", "total": 7, "pass": 0, "fail": 0, "todo": 7},
+    {"id": "shop", "name": "Shop 商店", "total": 5, "pass": 0, "fail": 0, "todo": 5},
+    {"id": "lottery", "name": "Lottery 抽奖", "total": 3, "pass": 0, "fail": 0, "todo": 3},
+    {"id": "redeem", "name": "Redeem 兑换", "total": 3, "pass": 0, "fail": 0, "todo": 3},
+    {"id": "dungeon", "name": "Dungeon 副本", "total": 4, "pass": 0, "fail": 0, "todo": 4},
+    {"id": "quest", "name": "Quest 任务", "total": 9, "pass": 0, "fail": 0, "todo": 9},
+    {"id": "security", "name": "Security 安全", "total": 4, "pass": 0, "fail": 0, "todo": 4},
+    {"id": "compat", "name": "FPP 与第三方", "total": 6, "pass": 0, "fail": 0, "todo": 6},
+    {"id": "ops", "name": "运维与回归", "total": 5, "pass": 0, "fail": 0, "todo": 5},
+    {"id": "prestige", "name": "Prestige 头衔与成就", "total": 8, "pass": 0, "fail": 0, "todo": 8}
   ],
-  "state": {}
+  "state": {},
+  "catalogUpdatedAt": "2026-12-11",
+  "plannedCustomRpgPlugins": 17
 }

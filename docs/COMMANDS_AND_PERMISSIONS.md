@@ -2,6 +2,7 @@
 
 主命令：`/crpg`（别名 `/rpg`）。`/crpg` 无参数等同于 `/crpg help`；`/crpg version` 显示核心版本。
 除 Security 外的玩法子命令挂在 `/crpg` 下；Security 使用独立的 `/crpgsecurity`（别名 `/crpgsec`），不挂在 `/crpg` 下。
+Talents 同时提供 `/talent`、`/talents`、`/天赋` 简写入口。
 本文按**权限分组**列出常用命令树与权限默认值，不写死“全量 N 条”；完整列表以运行时 `/crpg help` 和实际命令注册表为准。
 
 > 权限以命令实际检查和各自 `plugin.yml` 为准。`default` 只是没有 LuckPerms 等权限插件时的回退值；授权时应按表补齐玩家组或用户节点。
@@ -13,6 +14,7 @@
 |---|---|---|
 | 基础入口 | `customrpg.use` | `/crpg`、`menu`、`hud`、`stats`、`claim`、`claimbox`、经济查询 |
 | 等级 | `customrpg.level` | `/crpg level` |
+| 武器天赋 | `customrpg.talents.use` | `/crpg talent`、`/talent`；管理报告另需 `customrpg.talents.admin` |
 | 制作与装备 | `customrpg.craft` | `craft`、`ascend`、`gem`、`salvage`、`forge`、`alchemy`、`commission` |
 | 仓库 | `customrpg.storage` | `storage` |
 | 商店 | `customrpg.shop.use` | `shop` |
@@ -20,6 +22,7 @@
 | 交易行 | `customrpg.market*` | `market` |
 | 副本与组队 | `customrpg.dungeon` | `dungeon`、`party` |
 | 任务 | `customrpg.quest` | `quest` |
+| 头衔与成就 | `customrpg.prestige` | `prestige`、`titles`、`achievements`、`ranks` |
 | 抽奖 / 兑换 | `customrpg.lottery.use`、`customrpg.redeem` | `lottery`、`redeem` |
 | 修理 | `customrpg.repair` | `/crpg repair` |
 | 管理 | `customrpg.admin*` 等 | `admin`、`station` |
@@ -51,6 +54,30 @@
 |---|---|---|
 | `/crpg level` | 查看等级、经验、可用阶、下一阶门槛与缺少条件 | `customrpg.level` |
 | `/crpg level up` | 满足条件且突破模式为 `CONFIRM` 时手动升阶 | `customrpg.level` |
+
+### 武器天赋（`customrpg.talents.use`）
+
+| 命令 | 说明 | 权限 |
+|---|---|---|
+| `/crpg talent [类别]` | 打开五类武器天赋总览；指定类别时直接打开对应树 | `customrpg.talents.use` |
+| `/talent [类别]`、`/talents [类别]`、`/天赋 [类别]` | 同一功能的简写入口 | `customrpg.talents.use` |
+
+类别可用单手剑、双手剑、双手锤、大镰、匕首，或 `one_hand_sword / greatsword / warhammer / scythe / dagger`。每阶 3 点、五类武器共池；普通 9 阶为 27 点，权威十阶成就接入后自动为 30 点。每树 15 点，前置节点需点满 3/3，伤害与续航路线互斥。
+
+学习需脱战；菜单“重新分配天赋”须在确认页再次确认，会重置全部五类武器。存盘成功后才生效。降阶保留原选择并暂停不合法部分，升回阶级后复原；有暂停选择时须恢复阶级或洗点后继续学习。
+
+### 头衔与成就（`customrpg.prestige`）
+
+| 命令 | 说明 | 权限 |
+|---|---|---|
+| `/crpg prestige` | 打开佩戴管理总览；RPG 总菜单提供同一入口 | `customrpg.prestige` |
+| `/crpg prestige titles` | 打开头衔图鉴，选择 1 个主头衔或 2 个副头衔槽 | `customrpg.prestige` |
+| `/crpg prestige achievements` | 打开零散成就图鉴，选择 9 个佩戴槽；佩戴后提供属性 | `customrpg.prestige` |
+| `/crpg prestige ranks` | 打开十阶成就页，按顺序解锁并达到对应角色阶级 | `customrpg.prestige` |
+
+主头衔显示在聊天与玩家列表，两个副头衔仅提供属性。九个零散成就槽与十阶成就相互独立，阶级成就不占佩戴槽；同一头衔或成就不能重复占槽。菜单左键选择佩戴、右键卸下，解锁与佩戴记录跨重登、重启保存。
+
+解锁条件由 `CustomRPG-Prestige/prestige.yml` 定义，支持等级（`LEVEL`）、击杀（`KILLS`）、真实伤害（`DAMAGE`）、任务完成（`QUEST`）与管理员授予（`MANUAL`）；每 5 秒自动检查已满足的非手动条件，也可点击图鉴尝试解锁。Prestige 接管阶级时，`/crpg level up` 提示到十阶成就页解锁。
 
 ### 修理（`customrpg.repair`）
 
@@ -250,6 +277,10 @@
 | `/crpg admin shop reload` | 重读商店配置 | `customrpg.shop.admin` |
 | `/crpg admin shop stock <商店id> <物品模板> <数量>` | 手工补货；正数增加、负数扣减 | `customrpg.shop.admin` |
 | `/crpg admin quest reload` | 重载任务定义；非法配置保留旧表 | `customrpg.admin.quest` |
+| `/crpg admin prestige reload` | 重载头衔、成就与条件定义；非法配置保留旧表 | `customrpg.admin.prestige` |
+| `/crpg talent balance` | 异步生成随插件发布的 30 秒平衡模型报告，保存为 `CustomRPG-Talents/balance-report.json`；控制台也可执行，模型结果与假人实测分别核验 | `customrpg.talents.use` + `customrpg.talents.admin` |
+| `/crpg admin prestige grant <在线玩家> <id>` | 授予指定头衔或成就；阶级仍按连续已解锁成就判定 | `customrpg.admin.prestige` |
+| `/crpg admin prestige revoke <在线玩家> <id>` | 撤销解锁，清理对应佩戴槽并刷新属性与阶级 | `customrpg.admin.prestige` |
 | `/crpg admin lottery reload` | 重读奖池配置 | `customrpg.lottery.admin` |
 | `/crpg station place <alchemy\|forge>` | 看向 6 格内方块表面，在视线命中的相邻空气位置放置投影站台 | `customrpg.craft.station.place` |
 | `/crpg station remove [id\|here]` | 按 ID 或看向的站台（`here`）移除 | `customrpg.craft.station.remove` |
@@ -306,6 +337,8 @@ Security 是独立插件，不依赖 Core，使用独立命令；它不挂在 `/
 | `customrpg.dungeon` | true | 副本与组队 |
 | `customrpg.lottery.use` | true | 抽奖页面、概率查询与抽取 |
 | `customrpg.quest` | true | 任务列表、接取、放弃与进度 |
+| `customrpg.prestige` | true | 头衔、零散成就与十阶成就菜单及佩戴管理 |
+| `customrpg.talents.use` | true | `/crpg talent`、`/talent`、`/talents`、`/天赋` 与天赋学习/全局洗点菜单 |
 | `customrpg.repair` | true | `/crpg repair`、修理 NPC、铁匠台 |
 | `customrpg.repair.profession` | false | 修理副职折扣及替其他玩家修理 |
 
@@ -328,6 +361,8 @@ Security 是独立插件，不依赖 Core，使用独立命令；它不挂在 `/
 | `customrpg.shop.admin` | op | `/crpg admin shop reload/stock` |
 | `customrpg.lottery.admin` | op | `/crpg admin lottery reload` |
 | `customrpg.admin.quest` | op | `/crpg admin quest reload` |
+| `customrpg.admin.prestige` | op | `/crpg admin prestige reload/grant/revoke` |
+| `customrpg.talents.admin` | op | `/crpg talent balance`；`/crpg talent` 父入口仍需 `customrpg.talents.use` |
 | `customrpg.craft.station` | op | `/crpg station` 管理总节点 |
 | `customrpg.craft.station.place` | op | 放置投影站台 |
 | `customrpg.craft.station.remove` | op | 移除投影站台 |

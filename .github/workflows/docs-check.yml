@@ -25,57 +25,60 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate acceptance progress
+      - name: Validate acceptance progress and page data
         shell: bash
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-
-          const file = 'docs/acceptance-progress.json';
-          const failures = [];
-          let data;
-
-          try {
-            data = JSON.parse(fs.readFileSync(file, 'utf8'));
-          } catch (error) {
-            console.error(`::error file=${file}::无法读取或解析验收进度 JSON：${error.message}`);
-            process.exit(1);
-          }
-
-          function expect(label, actual, expected) {
-            if (actual !== expected) {
-              failures.push(`${label} 应为 ${expected}，实际为 ${String(actual)}`);
-            }
-          }
-
-          const groups = Array.isArray(data.groups) ? data.groups : [];
-          if (!Array.isArray(data.groups)) {
-            failures.push('groups 必须是数组');
-          }
-
-          let groupTotal = 0;
-          groups.forEach((group, index) => {
-            if (!group || !Number.isInteger(group.total)) {
-              failures.push(`groups[${index}].total 必须是整数`);
-              return;
-            }
-            groupTotal += group.total;
+          const vm = require('node:vm');
+          const assert = require('node:assert/strict');
+          const data = JSON.parse(fs.readFileSync('docs/acceptance-progress.json', 'utf8'));
+          const html = fs.readFileSync('docs/acceptance.html', 'utf8');
+          const begin = html.indexOf('const STORAGE_KEY');
+          const end = html.indexOf('const $ =');
+          assert(begin >= 0 && end > begin, '验收页缺少数据定义');
+          const { GROUPS, ITEMS, SNAPSHOT } = vm.runInNewContext(
+            html.slice(begin, end) + ';({GROUPS, ITEMS, SNAPSHOT})', {}, { timeout: 1000 }
+          );
+          const ids = new Set(ITEMS.map(item => item.id));
+          const groupIds = new Set(GROUPS.map(group => group.id));
+          assert.equal(ids.size, ITEMS.length, '验收条目 ID 重复');
+          assert.equal(groupIds.size, GROUPS.length, '验收分组 ID 重复');
+          assert.equal(data.groups.length, GROUPS.length, '页面与 JSON 分组数量不一致');
+          assert(ITEMS.every(item => groupIds.has(item.g)), '条目引用未知分组');
+          assert(ITEMS.every(item => item.o === 'codex' || item.o === 'player'), '条目来源非法');
+          const state = data.state || {};
+          assert(Object.entries(state).every(([id, status]) => ids.has(id)
+            && (status === 'pass' || status === 'fail')), '验收状态包含未知 ID 或状态');
+          const count = list => ({
+            total: list.length,
+            pass: list.filter(item => state[item.id] === 'pass').length,
+            fail: list.filter(item => state[item.id] === 'fail').length,
+            todo: list.filter(item => !state[item.id]).length
           });
-
-          expect('groups total 求和', groupTotal, 136);
-          expect('summary.codex', data.summary?.codex, 46);
-          expect('summary.player', data.summary?.player, 90);
-          expect('tests.cases', data.tests?.cases, 2745);
-          expect('tests.failed', data.tests?.failed, 0);
-
-          if (failures.length > 0) {
-            for (const failure of failures) {
-              console.error(`::error file=${file} title=验收基线不一致::${failure}`);
-            }
-            process.exit(1);
+          const all = count(ITEMS);
+          for (const key of ['total', 'pass', 'fail', 'todo']) {
+            assert.equal(data.summary[key], all[key], `summary.${key} 与页面条目不一致`);
           }
-
-          console.log('验收进度通过：136 项、46 可测、90 玩家测试、2745 用例、0 失败。');
+          assert.equal(data.summary.codex, ITEMS.filter(item => item.o === 'codex').length);
+          assert.equal(data.summary.player, ITEMS.filter(item => item.o === 'player').length);
+          for (const group of GROUPS) {
+            const actual = data.groups.find(row => row.id === group.id);
+            assert(actual, `JSON 缺少分组 ${group.id}`);
+            assert.equal(actual.name, group.name);
+            const expected = count(ITEMS.filter(item => item.g === group.id));
+            for (const key of ['total', 'pass', 'fail', 'todo']) {
+              assert.equal(actual[key], expected[key], `${group.id}.${key} 与页面不一致`);
+            }
+          }
+          for (const key of ['suites', 'cases', 'failed', 'skipped']) {
+            assert(Number.isInteger(data.tests[key]) && data.tests[key] >= 0, `tests.${key} 非法`);
+            assert.equal(data.tests[key], SNAPSHOT.tests[key], `测试快照 ${key} 不一致`);
+          }
+          assert(data.tests.cases > 0, '测试快照不能为空');
+          assert.equal(data.tests.failed, 0, '测试快照存在失败');
+          assert.equal(data.plugins, SNAPSHOT.plugins, '正式服插件快照不一致');
+          console.log(`验收一致：${all.total} 项 / ${GROUPS.length} 分组 / ${data.summary.codex} 可自测 / ${data.summary.player} 玩家测试；历史测试快照 ${data.tests.cases} 用例。`);
           NODE
 
       - name: Validate acceptance page
@@ -98,7 +101,8 @@ jobs:
             process.exit(1);
           }
 
-          for (const expected of [136, 46, 90]) {
+          const data = JSON.parse(fs.readFileSync('docs/acceptance-progress.json', 'utf8'));
+          for (const expected of [data.summary.total, data.summary.codex, data.summary.player]) {
             const token = new RegExp(`(^|[^0-9])${expected}([^0-9]|$)`);
             if (!token.test(html)) {
               failures.push(`页面缺少独立数值 ${expected}`);
@@ -140,7 +144,7 @@ jobs:
             process.exit(1);
           }
 
-          console.log(`验收页面通过：136/46/90 数值完整，${checked} 个内联 script 块语法正确。`);
+          console.log(`验收页面通过：${data.summary.total}/${data.summary.codex}/${data.summary.player} 数值完整，${checked} 个内联 script 块语法正确。`);
           NODE
 
       - name: Enforce docs-only boundary

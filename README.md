@@ -71,7 +71,7 @@
 
 <p align="center">
   <a href="docs/acceptance.html">
-    <img src="docs/assets/acceptance-preview.png" alt="历史验收台预览：136 项、20 个模块；当前清单已扩展为 144 项、21 个分组" width="100%">
+    <img src="docs/assets/acceptance-preview.png" alt="历史验收台界面预览；当前清单已扩展为 144 项、21 个分组" width="100%">
   </a>
 </p>
 
