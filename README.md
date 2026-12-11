@@ -13,7 +13,12 @@
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-orange?logo=openjdk&logoColor=white">
   <img alt="2745 tests" src="https://img.shields.io/badge/Tests-2745%20cases%20%C2%B7%200%20failed-16a34a">
   <img alt="136 acceptance checks" src="https://img.shields.io/badge/Acceptance-136%20checks-0ea5e9">
+  <a href="https://github.com/oMoSiKa/customrpg/wiki"><img alt="CustomRPG Wiki" src="https://img.shields.io/badge/Wiki-完整文档-2ea44f?logo=github"></a>
   <img alt="private docs" src="https://img.shields.io/badge/Delivery-private%20docs-8957e5">
+</p>
+
+<p align="center">
+  <strong><a href="https://github.com/oMoSiKa/customrpg/wiki">📖 打开 CustomRPG Wiki：安装、命令、权限与配置 →</a></strong>
 </p>
 
 <p align="center">
